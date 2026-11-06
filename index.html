@@ -287,8 +287,8 @@ const CONFIG = {
   name: "Vanshika",          // her name on the cover
   editMode: true,            // true = shows "+ add photo" boxes. Set to false before you send it to her.
   photos: {                  // files inside the "photos" folder of your repo
-    cover: "photos/cover.jpg",
-    letterphoto: "photos/letter.jpg"
+    cover: ["front.jpeg","photos/front.jpeg"],        // first page (tries the main folder, then photos/)
+    letterphoto: ["car.jpeg","photos/car.jpeg"]       // second page
   },
   video: "videos/us.mp4",    // the video on the Joy page
   voiceFolder: "voice/",     // voice notes: voice/<page>.mp3 (or .m4a), see the page names below
@@ -366,12 +366,13 @@ lb.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches
 addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')openLb(li+1);if(e.key==='ArrowLeft')openLb(li-1)});
 
 // Photo and video slots: files come from CONFIG. In edit mode you can also tap a box to preview a file from your phone.
-function render(slot, src, type){
+function render(slot, srcs, type){
+  srcs=[].concat(srcs); let k=0;
   slot.querySelector('img,video')?.remove();
   const el = document.createElement(type==='video' ? 'video' : 'img');
   if(type==='video'){el.controls=true;el.playsInline=true;el.preload='metadata'}else{el.alt='A memory of us'}
-  el.onerror=()=>{el.remove();slot.classList.remove('filled')};
-  el.src = src; slot.appendChild(el); slot.classList.add('filled');
+  el.onerror=()=>{if(++k<srcs.length){el.src=srcs[k]}else{el.remove();slot.classList.remove('filled')}};
+  el.src = srcs[0]; slot.appendChild(el); slot.classList.add('filled');
 }
 document.querySelectorAll('.slot').forEach(s=>{
   const key=s.dataset.key, src=key==='video'?CONFIG.video:CONFIG.photos[key];
