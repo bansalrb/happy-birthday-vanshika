@@ -181,20 +181,29 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 .eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
 @keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 #vbtn.err{background:#ffd9d9}
-/* gallery: a moving wall of photos, like a movie preview */
-.gal{background:#12081f;position:relative;overflow:hidden;padding:0}
-.pg>.wall{position:absolute;left:-25%;right:-25%;top:-14%;bottom:-14%;width:auto;max-width:none;margin:0;display:flex;flex-direction:column;gap:8px;transform:rotate(-6deg)}
-.pg>.vig{position:absolute;inset:0;width:auto;max-width:none;margin:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 42%,rgba(18,8,31,.78) 100%),linear-gradient(rgba(18,8,31,.55),transparent 18%,transparent 78%,rgba(18,8,31,.75))}
-.row{flex:1;min-height:0;display:flex;width:max-content;animation:mq var(--dur,45s) linear infinite;will-change:transform}
-.row.rev{animation-direction:reverse}
+/* gallery: 3D carousel */
 @keyframes mq{to{transform:translateX(-50%)}}
-.gal:not(.on) .row,.gal.hold .row{animation-play-state:paused}
-.tl{flex:0 0 auto;height:100%;aspect-ratio:3/4;margin-right:8px;border:0;padding:0;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;background:linear-gradient(160deg,#5a1646,#2a123f)}
-.tl img,.tl video{width:100%;height:100%;object-fit:cover;display:block}
-.tl.miss img,.tl.miss video{display:none}
-.tl.miss::after{content:"❤";position:absolute;inset:0;display:grid;place-items:center;font-size:1.8rem;color:rgba(245,199,107,.5)}
-body:not(.live) .tl.miss::after{content:"Add " attr(data-src);font-size:.7rem;font-weight:700;color:#f5c76b;text-align:center;padding:.4rem;word-break:break-all}
-body.live .tl.miss{display:none}
+.gal{--cw:min(62vw,calc(37*var(--dv)));background:#0e0618;position:relative;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + .6rem) 0 calc(env(safe-area-inset-bottom,0px) + 6.4rem)}
+.gal::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 38%,rgba(245,199,107,.28),transparent 70%),radial-gradient(ellipse 60% 40% at 50% 100%,rgba(255,93,143,.35),transparent 70%);pointer-events:none}
+.pg>.sps{position:absolute;inset:0;width:auto;max-width:none;margin:0;pointer-events:none}
+.sp{position:absolute;bottom:-1rem;color:#f5c76b;opacity:0;font-style:normal;animation:spk linear infinite}
+@keyframes spk{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:.9}100%{opacity:0;transform:translateY(calc(-105*var(--dv))) scale(1.1)}}
+.pg>.c3d{flex:1;min-height:0;width:100%;max-width:none;margin:0;position:relative;perspective:1100px;perspective-origin:50% 45%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.c3d::after{content:"";position:absolute;left:50%;bottom:5%;width:min(70vw,320px);height:26px;translate:-50% 0;border-radius:50%;background:radial-gradient(ellipse,rgba(245,199,107,.55),transparent 70%);filter:blur(6px);pointer-events:none}
+.ring{position:absolute;inset:0;transform-style:preserve-3d;animation:flo 5s ease-in-out infinite}
+@keyframes flo{50%{transform:translateY(-6px)}}
+.cd{position:absolute;left:50%;top:48%;width:var(--cw);aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:3px solid rgba(245,199,107,calc(.25 + var(--g,0)*.75));background:#2a123f;box-shadow:0 22px 40px rgba(0,0,0,.55),0 0 calc(var(--g,0)*50px) rgba(245,199,107,calc(var(--g,0)*.75));will-change:transform}
+.cd img,.cd video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.cd .sh{position:absolute;inset:0;background:#0e0618;pointer-events:none;opacity:0}
+.cd.miss{background:linear-gradient(160deg,#5a1646,#2a123f)}
+.cd.miss img,.cd.miss video{display:none}
+.cd.miss::after{content:"❤";position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;color:rgba(245,199,107,.5)}
+body:not(.live) .cd.miss::after{content:"Add " attr(data-src);font-size:1rem;font-weight:700;color:#f5c76b;text-align:center;padding:1rem}
+.ccap{text-align:center;font-size:1.6rem;line-height:1.1;color:#ffd9e3;min-height:3.1rem;margin:.3rem 0 0}
+.ccap small{display:block;font:400 .85rem 'Fraunces',Georgia,serif;letter-spacing:.12em;color:#fff;opacity:.7;margin-top:.15rem}
+.ccap.sw{animation:cin .5s ease-out}
+@keyframes cin{from{opacity:0;transform:translateY(8px)}}
+.pg>.cnext{width:auto;max-width:none;font-size:1.4rem;padding:.4rem 1.5rem;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;margin-top:.4rem}
 .pb{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:.7rem;display:grid;place-items:center;pointer-events:none}
 #lb{position:fixed;inset:0;z-index:30;background:rgba(10,4,20,.96);display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 3.4rem) 1rem calc(env(safe-area-inset-bottom,0px) + 2.4rem)}
 #lb.open{display:flex}
@@ -344,8 +353,10 @@ body.live .tl.miss{display:none}
 </section>
 
 <section class="pg gal" id="gallery">
-  <div class="wall" id="wall" aria-label="Photos and videos of us"></div>
-  <div class="vig"></div>
+  <div class="sps" id="sps"></div>
+  <div class="c3d" id="c3d" aria-label="Photos and videos of us"><div class="ring" id="ring"></div></div>
+  <p class="ccap hand" id="ccap"></p>
+  <button class="cnext hand" id="cnext" type="button">continue →</button>
 </section>
 
 <section class="pg anger" id="anger">
@@ -425,34 +436,77 @@ for(let i=0;i<16;i++){const p=document.createElement('i');p.className='cp';const
   p.style.cssText=`left:${Math.random()*100}%;width:${w}px;height:${w*1.35}px;background:${pc[i%5]};--sx:${Math.random()*120-60}px;--r:${300+Math.random()*500}deg;animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*10}s`;
   cov.appendChild(p)}
 
-// Gallery: an endless, moving wall of photos and videos (from CONFIG.media). Tap any tile to open it full screen.
+// Gallery: a 3D carousel of photos and videos (CONFIG.media). Drag it, tap a side photo, or let it turn by itself. Tap the centre photo to open it full screen.
 const isVid=m=>m.type==='video'||/\.(mp4|mov|webm|m4v)$/i.test(m.src);
-const wall=document.getElementById('wall'), gal=document.getElementById('gallery');
+const gal=document.getElementById('gallery'), stage=document.getElementById('c3d'), ring=document.getElementById('ring'), ccap=document.getElementById('ccap');
 const lb=document.getElementById('lb'), lbm=lb.querySelector('.lbm'), lbc=lb.querySelector('.lbc'), lbi=lb.querySelector('.lbi');
 let li=0;
-function tile(i){
-  const m=CONFIG.media[i], v=isVid(m), b=document.createElement('button');
-  b.className='tl'; b.dataset.src=m.src; b.setAttribute('aria-label',(v?'Video ':'Photo ')+(i+1));
-  const useVid=v&&!m.poster, el=document.createElement(useVid?'video':'img');
-  if(useVid){el.muted=true;el.playsInline=true;el.preload='metadata';el.src=m.src+'#t=0.1'}else{el.alt='';el.src=v?m.poster:m.src}
-  el.onerror=()=>b.classList.add('miss'); b.append(el);
-  if(v){const pb=document.createElement('span');pb.className='pb';pb.textContent='▶';b.append(pb)}
-  b.onclick=()=>openLb(i); return b;
-}
-(function build(){
-  const n=CONFIG.media.length; if(!n) return;
-  const k=Math.max(1,Math.ceil(6/n)), speed=[1,1.25,.85];
-  for(let r=0;r<3;r++){
-    const row=document.createElement('div'); row.className='row'+(r===1?' rev':'');
-    row.style.setProperty('--dur',(Math.max(30,n*k*4.5)*speed[r])+'s');
-    const off=Math.floor(n/3)*r, order=[];
-    for(let c=0;c<k;c++) for(let j=0;j<n;j++) order.push((j+off)%n);
-    [...order,...order].forEach(i=>row.appendChild(tile(i)));
-    wall.appendChild(row);
+const N=CONFIG.media.length, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cards=CONFIG.media.map(m=>{
+  const v=isVid(m), c=document.createElement('div'), sh=document.createElement('span'), useVid=v&&!m.poster, el=document.createElement(useVid?'video':'img');
+  c.className='cd'; c.dataset.src=m.src; sh.className='sh';
+  if(useVid){el.muted=true;el.playsInline=true;el.preload='metadata';el.src=m.src+'#t=0.1'}else{el.alt='';el.draggable=false;el.src=v?m.poster:m.src}
+  el.onerror=()=>c.classList.add('miss');
+  c.append(el,sh);
+  if(v){const pb=document.createElement('span');pb.className='pb';pb.textContent='▶';c.append(pb)}
+  ring.append(c); return {c,sh};
+});
+let pos=0, curK=-1, raf=0;
+const wrap=d=>((d+N/2)%N+N)%N-N/2;
+function drawCar(){
+  if(!N) return;
+  const W=cards[0].c.offsetWidth||200, sp=W*.62;
+  cards.forEach(({c,sh},i)=>{
+    const d=wrap(i-pos), a=Math.abs(d), s=Math.sign(d);
+    const x=s*(a<1?a*sp:sp+(a-1)*sp*.5), ry=-s*Math.min(a,1)*50, z=-Math.min(a,2.5)*120;
+    const vis=a>3?0:a>2.2?(3-a)/.8:1;
+    c.style.transform=`translate(-50%,-50%) translate3d(${x}px,0,${z}px) rotateY(${ry}deg)`;
+    c.style.opacity=vis; c.style.zIndex=100-Math.round(a*10); c.style.pointerEvents=vis?'auto':'none';
+    c.style.setProperty('--g',Math.max(0,1-a*1.6).toFixed(3));
+    sh.style.opacity=(Math.min(a,1)*.55).toFixed(3);
+  });
+  const k=((Math.round(pos)%N)+N)%N;
+  if(k!==curK){
+    curK=k; ccap.textContent=CONFIG.media[k].caption||'';
+    const sm=document.createElement('small'); sm.textContent=(k+1)+' / '+N; ccap.append(sm);
+    ccap.classList.remove('sw'); void ccap.offsetWidth; ccap.classList.add('sw');
   }
-})();
-wall.addEventListener('pointerdown',()=>gal.classList.add('hold'));
-['pointerup','pointercancel','pointerleave'].forEach(t=>wall.addEventListener(t,()=>gal.classList.remove('hold')));
+}
+function goTo(t,dur=650){
+  cancelAnimationFrame(raf);
+  const f=pos, t0=performance.now();
+  const step=n=>{const k=Math.min(1,(n-t0)/dur), e=1-Math.pow(1-k,3); pos=f+(t-f)*e; drawCar(); if(k<1) raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+window.carGo=i=>goTo(pos+wrap(i-pos),500);
+let drag=false, sx=0, p0=0, moved=0, vel=0, lp=0, lt=0, downCard=null, idleUntil=0;
+stage.addEventListener('pointerdown',e=>{
+  drag=true; sx=e.clientX; p0=pos; moved=0; vel=0; lp=pos; lt=performance.now(); idleUntil=Infinity;
+  downCard=e.target.closest('.cd'); cancelAnimationFrame(raf); stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  const dx=e.clientX-sx; moved=Math.max(moved,Math.abs(dx));
+  pos=p0-dx/((cards[0].c.offsetWidth||200)*.62);
+  const n=performance.now(); vel=(pos-lp)/Math.max(1,n-lt); lp=pos; lt=n; drawCar();
+});
+const release=()=>{
+  if(!drag) return; drag=false; idleUntil=Date.now()+4500;
+  if(moved<8){
+    if(downCard){const i=cards.findIndex(x=>x.c===downCard), d=wrap(i-pos); if(Math.abs(d)<.5) openLb(i); else goTo(pos+d)}
+    else goTo(Math.round(pos));
+    return;
+  }
+  goTo(Math.round(pos+Math.max(-3,Math.min(3,vel*220))),550);
+};
+stage.addEventListener('pointerup',release); stage.addEventListener('pointercancel',release);
+setInterval(()=>{if(calm||drag||N<2||!gal.classList.contains('on')||lb.classList.contains('open')||Date.now()<idleUntil) return; goTo(Math.round(pos)+1,900)},3400);
+let entered=false;
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!entered){entered=true;if(!calm){pos=-2.8;drawCar();goTo(0,1500)}}},{root:document.getElementById('book'),threshold:.6}).observe(gal);
+addEventListener('resize',drawCar); drawCar();
+const sps=document.getElementById('sps');
+for(let i=0;i<14;i++){const e=document.createElement('i');e.className='sp';e.textContent='✦';e.style.cssText=`left:${Math.random()*100}%;font-size:${.6+Math.random()*.9}rem;animation-duration:${8+Math.random()*8}s;animation-delay:${-Math.random()*14}s`;sps.appendChild(e)}
+document.getElementById('cnext').onclick=()=>{const b=document.getElementById('book');b.scrollBy({left:b.clientWidth,behavior:'smooth'})};
 function openLb(i){
   const n=CONFIG.media.length; li=(i+n)%n; const m=CONFIG.media[li], v=isVid(m);
   lbm.innerHTML='';
@@ -461,7 +515,7 @@ function openLb(i){
   el.onerror=()=>{lbm.textContent='Add '+m.src}; el.src=m.src; lbm.appendChild(el);
   lbc.textContent=m.caption||''; lbi.textContent=(li+1)+' / '+n; lb.classList.add('open');
 }
-const closeLb=()=>{lb.classList.remove('open');lbm.innerHTML=''};
+const closeLb=()=>{lb.classList.remove('open');lbm.innerHTML='';if(window.carGo)carGo(li)};
 lb.querySelector('.lbx').onclick=closeLb;
 lb.querySelector('.lbp').onclick=()=>openLb(li-1);
 lb.querySelector('.lbn').onclick=()=>openLb(li+1);
