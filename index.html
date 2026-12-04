@@ -203,6 +203,13 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 @media (max-height:640px){.hrt{width:min(46vw,22dvh)}.pad{grid-template-columns:repeat(3,40px)}.pad button{width:40px;height:40px;font-size:2rem}.cat{width:120px;height:120px;font-size:4.4rem}}
 #rot{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;text-align:center;padding:1rem;background:#ffd1dc;color:var(--deep);font:700 1.7rem 'Caveat',cursive}
 @media (orientation:landscape) and (max-height:520px){#rot{display:flex}}
+/* background song button + volume note */
+#mus{position:fixed;top:calc(env(safe-area-inset-top,0px) + .7rem);right:.7rem;z-index:25;width:42px;height:42px;border-radius:50%;border:3px solid #fff;background:var(--pink);font-size:1.15rem;line-height:1;box-shadow:0 3px 0 var(--deep);cursor:pointer;display:grid;place-items:center;padding:0}
+#mus.off{display:none}
+#mus.beat{animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.12)}}
+.vol{font-size:1.4rem;color:var(--deep);background:#fff;padding:0 1rem;border-radius:999px;box-shadow:0 3px 8px rgba(120,30,70,.25)}
+.vol.off{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -216,6 +223,7 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
     <div class="cam"><span class="fav hand">Favourite person ↷</span><div class="win" data-photo="cover"></div><div class="lens"></div></div>
     <h1 class="fd q">DO YOU WANT A SURPRISE??</h1>
     <div class="yn"><button class="btn" id="yes" type="button">YES !!</button><button class="btn alt" id="no" type="button">NO !!</button></div>
+    <p class="hand vol off" id="vol">🔊 turn your volume up</p>
   </div>
   <div class="scr hide" id="nope">
     <div class="cat">😾</div>
@@ -223,7 +231,7 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
     <button class="btn" id="back" type="button">&lt;&lt;BACKK</button>
   </div>
   <div class="scr hide" id="pw">
-    <div class="hrt"><i></i><div class="ph" data-photo="cover"></div></div>
+    <div class="hrt"><i></i><div class="ph" data-photo="lock"></div></div>
     <div class="panel">
       <h3>ENTER PASSWORD 🔒</h3>
       <p class="plabel" id="plabel">Enter DOB of the person who loves you the most (DDMMYYYY)</p>
@@ -304,6 +312,7 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 <button class="nav" id="prev" aria-label="Previous page">‹</button>
 <button class="nav" id="next" aria-label="Next page">›</button>
 
+<button id="mus" class="off" type="button" aria-label="Turn the music off">🎵</button>
 <div id="lb" role="dialog" aria-label="Photo viewer"><button class="lbx" aria-label="Close">×</button><span class="lbi"></span><button class="lbp" aria-label="Previous">‹</button><button class="lbn" aria-label="Next">›</button><div class="lbm"></div><p class="lbc hand"></p></div>
 <div id="voice" class="off"><button id="vbtn" type="button"><span class="vic">▶</span><span class="vtx">Play this voice note</span><span class="eq"><i></i><i></i><i></i><i></i></span></button></div>
 <div id="dots"></div>
@@ -316,13 +325,16 @@ const CONFIG = {
   passcode: "26031997",      // the numbers she must enter (a date of birth, DDMMYYYY)
   passHint: "",              // optional hint shown after a wrong try
   photos: {                  // single photos (the page also tries .jpg/.jpeg and the photos/ folder by itself)
-    cover:  ["front.jpeg","photos/front.jpeg"],   // first page, camera screen and heart
-    letter: ["car.jpeg","photos/car.jpeg"]        // the square photo in the letter
+    cover:  ["1.png","photos/1.png"],       // first page and the camera on the surprise screen
+    lock:   ["2.jpeg","photos/2.jpeg"],     // the heart on the lock / password screen
+    letter: ["car.jpeg","photos/car.jpeg"]  // the square photo in the letter
   },
   voiceFolder: "voice/",     // voice notes: voice/<page>.mp3 or .m4a  (cover, letter, anger, numbers, letters, end)
   voiceFiles: {              // pages with their own file name (tries each in order)
     gallery: ["voicenote.mp3","voicenote.m4a","voice/voicenote.mp3","voice/voicenote.m4a"]
   },
+  music: ["song.mpeg","song.mp3","song.m4a","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
+  musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   media: [                   // her 10 photos for the collage board (portrait works best). Photos or videos.
     {src:"photos/g1.jpg",  caption:"my favourite smile"},
     {src:"photos/g2.jpg",  caption:"you being you"},
@@ -347,6 +359,31 @@ function loadImg(box,src,ok){
   im.onload=()=>{box.classList.remove('miss');ok&&ok(cs[k])};
   im.src=cs[0]; box.append(im); return im;
 }
+
+// background song: starts on her first tap, loops, and gets quieter (or pauses on iPhone) while a voice note or video plays
+const bgm=new Audio(); bgm.loop=true;
+const vol=CONFIG.musicVolume||.5; bgm.volume=vol;
+const canVol=Math.abs(bgm.volume-vol)<.01;
+let bgmReady=false, wantPlay=false, bgmOff=false, resumeAfter=false, hiddenPause=false;
+const musBtn=$('mus');
+const setMus=()=>{const on=!bgm.paused;musBtn.textContent=on?'🎵':'🔇';musBtn.classList.toggle('beat',on);musBtn.setAttribute('aria-label',on?'Turn the music off':'Turn the music on')};
+function duck(on){
+  if(!bgmReady) return;
+  if(canVol){bgm.volume=on?Math.min(.12,vol):vol;return}
+  if(on){if(!bgm.paused){bgm.pause();resumeAfter=true;setMus()}}
+  else if(resumeAfter&&!bgmOff){resumeAfter=false;bgm.play().then(setMus).catch(()=>{})}
+}
+function startMusic(){if(bgmOff)return;if(!bgmReady){wantPlay=true;return}bgm.play().then(setMus).catch(()=>{})}
+document.addEventListener('click',startMusic,{capture:true,once:true});
+musBtn.onclick=()=>{if(bgm.paused){bgmOff=false;bgm.play().then(setMus).catch(()=>{})}else{bgmOff=true;bgm.pause();setMus()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!bgm.paused){bgm.pause();hiddenPause=true}}else if(hiddenPause&&!bgmOff){hiddenPause=false;bgm.play().catch(()=>{})}});
+(async()=>{
+  for(const src of CONFIG.music||[]){
+    let ok=false;
+    try{ok=(await fetch(src,{method:'HEAD'})).ok}catch(e){ok=location.protocol==='file:'}
+    if(ok){bgm.src=src;bgmReady=true;musBtn.classList.remove('off');const v=$('vol');if(v)v.classList.remove('off');setMus();if(wantPlay)startMusic();return}
+  }
+})();
 
 // cut-out letters, her name, single photos
 const CP=['#ff5d8f','#ffb703','#4aa3d8','#7be0b0','#c08bff','#ff9a5c'];
@@ -389,11 +426,11 @@ function openLb(i){
   const n=CONFIG.media.length; li=(i+n)%n; const m=CONFIG.media[li], v=isVid(m);
   lbm.innerHTML='';
   const e=el(v?'video':'img');
-  if(v){e.controls=true;e.playsInline=true;e.autoplay=true;audio.pause()}else e.alt='A memory of us';
+  if(v){e.controls=true;e.playsInline=true;e.autoplay=true;audio.pause();e.onplay=()=>duck(true);e.onpause=e.onended=()=>duck(false)}else e.alt='A memory of us';
   e.onerror=()=>{lbm.textContent='Add '+m.src}; e.src=m.ok||m.src; lbm.appendChild(e);
   lbc.textContent=m.caption||''; lbi.textContent=(li+1)+' / '+n; lb.classList.add('open');
 }
-const closeLb=()=>{lb.classList.remove('open');lbm.innerHTML=''};
+const closeLb=()=>{lb.classList.remove('open');lbm.innerHTML='';duck(false)};
 lb.querySelector('.lbx').onclick=closeLb;
 lb.querySelector('.lbp').onclick=()=>openLb(li-1);
 lb.querySelector('.lbn').onclick=()=>openLb(li+1);
@@ -440,9 +477,9 @@ async function voiceFor(page){
   cur=src; audio.src=src; vbar.classList.remove('off');
 }
 vbtn.onclick=()=>{if(!cur)return; audio.paused?audio.play().catch(()=>{}):audio.pause()};
-audio.onplay=()=>{vbtn.classList.add('playing');vtx.textContent='Playing… tap to pause';vic.textContent='❚❚'};
-audio.onpause=()=>{if(quiet){quiet=false;return} if(audio.ended)return; vbtn.classList.remove('playing');vtx.textContent='Paused, tap to resume';vic.textContent='▶'};
-audio.onended=setIdle;
+audio.onplay=()=>{duck(true);vbtn.classList.add('playing');vtx.textContent='Playing… tap to pause';vic.textContent='❚❚'};
+audio.onpause=()=>{duck(false);if(quiet){quiet=false;return} if(audio.ended)return; vbtn.classList.remove('playing');vtx.textContent='Paused, tap to resume';vic.textContent='▶'};
+audio.onended=()=>{setIdle();duck(false)};
 audio.ontimeupdate=()=>{if(audio.duration)vbtn.style.setProperty('--p',(audio.currentTime/audio.duration*100)+'%')};
 audio.onerror=()=>{if(cur){vbtn.classList.add('err');vtx.textContent='Voice note not found'}};
 const io=new IntersectionObserver(es=>es.forEach(e=>{
