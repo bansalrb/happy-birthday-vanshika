@@ -68,6 +68,7 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 .pl.big .im img{object-fit:contain}
 .cover.on .pl.big{animation:rise .9s cubic-bezier(.2,.9,.3,1.1) .5s backwards,flt2 4s ease-in-out 1.6s infinite}
 @keyframes flt2{0%,100%{transform:rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(-.5deg)}}
+body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font:700 .7rem 'Special Elite',monospace;padding:.15rem;text-align:center}
 .cam .win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s}
 .pl.big .im::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%);transform:translateX(-120%);animation:shn 4.5s ease-in-out 2s infinite;pointer-events:none}
 @keyframes shn{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
@@ -393,7 +394,7 @@ const CONFIG = {
   voiceFiles: {              // pages with their own file name (tries each in order)
     gallery: ["voicenote.mp3","voicenote.m4a","voice/voicenote.mp3","voice/voicenote.m4a"]
   },
-  cameraVideo: ["b.mp4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
+  cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   media: [                   // her 10 photos for the collage board (portrait works best). Photos or videos.
@@ -412,7 +413,8 @@ const CONFIG = {
 if(!CONFIG.editMode) document.body.classList.add('live');
 const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
 const isVid=m=>m.type==='video'||/\.(mp4|mov|webm|m4v)$/i.test(m.src);
-const cands=src=>{const out=[];[].concat(src).forEach(s=>{const b=s.split('/').pop(),alt=x=>x.replace(/\.jpe?g$/i,m=>/jpeg/i.test(m)?'.jpg':'.jpeg');[s,alt(s),b,alt(b)].forEach(x=>out.indexOf(x)<0&&out.push(x))});return out};
+const withCase=l=>[...new Set(l.flatMap(x=>[x,x.replace(/\.(\w+)$/,m=>m.toUpperCase())]))];
+const cands=src=>{const out=[];[].concat(src).forEach(s=>{const b=s.split('/').pop(),alt=x=>x.replace(/\.jpe?g$/i,m=>/jpeg/i.test(m)?'.jpg':'.jpeg');[s,alt(s),b,alt(b)].forEach(x=>out.indexOf(x)<0&&out.push(x))});return withCase(out)};
 function loadImg(box,src,ok){
   const im=el('img'), cs=cands(src); let k=0;
   im.alt=''; im.draggable=false; box.dataset.src=cs[0];
@@ -440,7 +442,7 @@ const gest=()=>{if(bgmOff||!bgmReady)return;bgm.muted=false;(bgm.paused?bgm.play
 GEST.forEach(t=>addEventListener(t,gest,true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!bgm.paused){bgm.pause();hiddenPause=true}}else if(hiddenPause&&!bgmOff){hiddenPause=false;bgm.play().catch(()=>{})}});
 (async()=>{
-  for(const src of CONFIG.music||[]){
+  for(const src of withCase(CONFIG.music||[])){
     let ok=false;
     try{ok=(await fetch(src,{method:'HEAD'})).ok}catch(e){ok=location.protocol==='file:'}
     if(ok){bgm.src=src;bgmReady=true;const v=$('vol');if(v)v.classList.remove('off');setMus();tryAuto();return}
@@ -522,7 +524,7 @@ const audio=new Audio(); let cur=null, tok=0, quiet=false;
 const setIdle=()=>{vbtn.classList.remove('playing','err');vtx.textContent='Play this voice note';vic.textContent='▶';vbtn.style.setProperty('--p','0%')};
 async function findVoice(id){
   const own=(CONFIG.voiceFiles&&CONFIG.voiceFiles[id])||[];
-  const list=[...own,...['mp3','m4a'].map(x=>`${CONFIG.voiceFolder}${id}.${x}`)];
+  const list=withCase([...own,...['mp3','m4a'].map(x=>`${CONFIG.voiceFolder}${id}.${x}`)]);
   for(const src of list){
     try{const r=await fetch(src,{method:'HEAD'});if(r.ok)return src}
     catch(e){if(location.protocol==='file:')return src}
@@ -652,13 +654,16 @@ coverPg.addEventListener('pointerup',e=>{
 
 // the camera on the first screen plays a short video on loop (the photo stays as a fallback)
 (function(){
-  const win=document.querySelector('.cam .win'), srcs=CONFIG.cameraVideo||[];
+  const win=document.querySelector('.cam .win'), srcs=withCase(CONFIG.cameraVideo||[]);
   if(!win||!srcs.length) return;
   const v=el('video'); let k=0;
-  v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='auto'; v.style.opacity=0;
-  v.onerror=()=>{if(++k<srcs.length)v.src=srcs[k];else v.remove()};
-  v.onloadeddata=()=>{v.style.opacity=1;v.play&&v.play().catch(()=>{})};
-  v.src=srcs[0]; win.append(v);
+  v.muted=true; v.defaultMuted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.preload='auto'; v.style.opacity=0;
+  ['muted','playsinline','webkit-playsinline','loop','autoplay'].forEach(a=>v.setAttribute(a,''));
+  v.onerror=()=>{if(++k<srcs.length){v.src=srcs[k]}else{v.remove();win.classList.add('vmiss')}};
+  ['loadeddata','canplay','playing'].forEach(t=>v.addEventListener(t,()=>{v.style.opacity=1;if(v.paused&&v.play)v.play().catch(()=>{})}));
+  const kick=()=>{if(v.paused&&v.play)v.play().catch(()=>{})};
+  ['pointerup','click','touchend'].forEach(t=>addEventListener(t,kick,true));
+  v.src=srcs[0]; win.append(v); if(v.load)v.load();
 })();
 
 // the letter writes itself word by word (tap the paper to show it all at once)
