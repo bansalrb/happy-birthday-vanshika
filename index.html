@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffd1dc">
 <title>Happy Birthday</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;700&family=Pacifico&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;700&family=Pacifico&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{--dv:1vh;--pink:#ff7fb0;--hot:#ee3f86;--deep:#c92a6e;--blush:#ffe3ec;--ink:#5a1a3a;--mint:#bfe8d0;--sun:#ffd84d}
 @supports (height:1dvh){:root{--dv:1dvh}}
@@ -68,6 +68,7 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 .pl.big .im img{object-fit:contain}
 .cover.on .pl.big{animation:rise .9s cubic-bezier(.2,.9,.3,1.1) .5s backwards,flt2 4s ease-in-out 1.6s infinite}
 @keyframes flt2{0%,100%{transform:rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(-.5deg)}}
+.cam .win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s}
 .pl.big .im::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%);transform:translateX(-120%);animation:shn 4.5s ease-in-out 2s infinite;pointer-events:none}
 @keyframes shn{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 @keyframes rise{from{transform:translateY(60px) rotate(6deg);opacity:0}}
@@ -85,9 +86,16 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 .env .seal{position:absolute;left:50%;top:48%;translate:-50% -50%;font-size:2rem}
 .pg.opening .flap{transform:rotateX(180deg)}
 .clk{font-size:1.5rem;color:var(--deep)}
-.paper{display:none;background:repeating-linear-gradient(#fffdf4 0 27px,#f2d9df 27px 28px);border-radius:4px;padding:1.1rem 1.1rem 1.3rem;box-shadow:0 10px 24px rgba(120,30,70,.3);font-size:1.3rem;line-height:28px;position:relative}
-.paper p+p{margin-top:28px}
-.paper .pl{width:min(60vw,28dvh,280px);margin:.3rem auto 1.3rem}
+.paper{display:none;background:repeating-linear-gradient(#fffdf4 0 33px,#f2d9df 33px 34px);border-radius:4px;padding:1.2rem 1.2rem 1.5rem;box-shadow:0 10px 24px rgba(120,30,70,.3);position:relative}
+.paper.hand{font:400 1.45rem/34px 'Patrick Hand','Caveat',cursive;color:#4a1530}
+.paper p+p{margin-top:34px}
+.paper .w{display:inline-block}
+.pg.open .paper .w{animation:wr .55s ease-out backwards;animation-delay:calc(var(--w)*.07s + .9s)}
+.paper.skip .w{animation:none!important}
+@keyframes wr{from{opacity:0;transform:translateY(9px) scale(.9);filter:blur(3px)}}
+.pg.open .paper .pl .im img{animation:dev 1.8s ease-out .5s backwards}
+@keyframes dev{from{filter:brightness(3) blur(10px);opacity:.15}}
+.paper .pl{width:min(82vw,38dvh,370px);margin:.5rem auto 1.5rem;padding:11px 11px 40px}
 .paper .pl .im{aspect-ratio:1}
 .pg.open .envwrap{display:none}
 .pg.open .paper{display:block;animation:slideup .7s cubic-bezier(.2,.9,.3,1)}
@@ -131,7 +139,7 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 .env2 summary::-webkit-details-marker{display:none}
 .env2 summary::after{content:"💌";transition:transform .4s}
 .env2[open] summary::after{transform:rotate(20deg) scale(1.3)}
-.paper2{background:repeating-linear-gradient(#fffdf4 0 27px,#f2d9df 27px 28px);margin:0 .6rem;padding:1rem 1.1rem;font-size:1.35rem;line-height:28px;box-shadow:0 8px 20px rgba(120,30,70,.3)}
+.paper2{background:repeating-linear-gradient(#fffdf4 0 31px,#f2d9df 31px 32px);margin:0 .6rem;padding:1rem 1.1rem;font:400 1.4rem/32px 'Patrick Hand','Caveat',cursive;color:#4a1530;box-shadow:0 8px 20px rgba(120,30,70,.3)}
 .env2[open] .paper2{animation:slideup .6s cubic-bezier(.2,.9,.3,1)}
 /* 7 end */
 .end{background:linear-gradient(160deg,#ffc2d9,#ff8fb7);text-align:center;gap:.8rem;align-items:center;position:relative}
@@ -182,7 +190,7 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 .q{font-size:clamp(2rem,10.5vw,3rem);line-height:1.05;color:var(--hot);-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 3px 0 rgba(201,42,110,.35)}
 .yn{display:flex;gap:1rem}
 .cat{font-size:5.5rem;line-height:1;width:150px;height:150px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px var(--pink),0 10px 20px rgba(120,30,70,.3)}
-.hrt{position:relative;width:min(60vw,27dvh);aspect-ratio:1/.95;filter:drop-shadow(0 8px 10px rgba(120,30,70,.3))}
+.hrt{position:relative;width:min(74vw,32dvh);aspect-ratio:1/.95;filter:drop-shadow(0 8px 10px rgba(120,30,70,.3))}
 .hrt i,.hrt .ph{position:absolute;clip-path:url(#heart)}
 .hrt i{inset:0;background:var(--pink)}
 .hrt .ph{inset:6%;background:var(--blush);overflow:hidden}
@@ -205,7 +213,7 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 #gate.open .panel{opacity:.3;pointer-events:none;transition:opacity .4s}
 .pt{position:absolute;left:50%;top:45%;font-style:normal;font-size:1.5rem;pointer-events:none;opacity:0;animation:burst 1.3s cubic-bezier(.1,.8,.3,1) forwards}
 @keyframes burst{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--r))}}
-@media (max-height:640px){.hrt{width:min(46vw,22dvh)}.pad{grid-template-columns:repeat(3,40px)}.pad button{width:40px;height:40px;font-size:2rem}.cat{width:120px;height:120px;font-size:4.4rem}}
+@media (max-height:640px){.hrt{width:min(56vw,26dvh)}.pad{grid-template-columns:repeat(3,40px)}.pad button{width:40px;height:40px;font-size:2rem}.cat{width:120px;height:120px;font-size:4.4rem}}
 #rot{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;text-align:center;padding:1rem;background:#ffd1dc;color:var(--deep);font:700 1.7rem 'Caveat',cursive}
 @media (orientation:landscape) and (max-height:520px){#rot{display:flex}}
 /* background song button + volume note */
@@ -365,7 +373,6 @@ body:not(.live) .miss::after{content:"Add " attr(data-src);font:700 .75rem 'Spec
 <button class="nav" id="prev" aria-label="Previous page">‹</button>
 <button class="nav" id="next" aria-label="Next page">›</button>
 
-<button id="mus" class="off" type="button" aria-label="Turn the music off">🎵</button>
 <div id="lb" role="dialog" aria-label="Photo viewer"><button class="lbx" aria-label="Close">×</button><span class="lbi"></span><button class="lbp" aria-label="Previous">‹</button><button class="lbn" aria-label="Next">›</button><div class="lbm"></div><p class="lbc hand"></p></div>
 <div id="voice" class="off"><button id="vbtn" type="button"><span class="vic">▶</span><span class="vtx">Play this voice note</span><span class="eq"><i></i><i></i><i></i><i></i></span></button></div>
 <div id="dots"></div>
@@ -379,13 +386,14 @@ const CONFIG = {
   passHint: "",              // optional hint shown after a wrong try
   photos: {                  // single photos (the page also tries .jpg/.jpeg and the photos/ folder by itself)
     cover:  ["1.png","photos/1.png"],       // first page and the camera on the surprise screen
-    lock:   ["2.png","photos/2.png"],     // the heart on the lock / password screen
-    letter: ["2.png","photos/2.png","car.jpeg","photos/car.jpeg"]  // page 2: the square photo in the letter (uses 2.png, or car.jpeg if there is no 2.png)
+    lock:   ["2.jpeg","photos/2.jpeg"],     // the heart on the lock / password screen
+    letter: ["2.jpeg","photos/2.jpeg","car.jpeg","photos/car.jpeg"]  // page 2: the square photo in the letter (uses 2.jpeg, or car.jpeg if there is no 2.jpeg)
   },
   voiceFolder: "voice/",     // voice notes: voice/<page>.mp3 or .m4a  (cover, letter, anger, numbers, letters, end)
   voiceFiles: {              // pages with their own file name (tries each in order)
     gallery: ["voicenote.mp3","voicenote.m4a","voice/voicenote.mp3","voice/voicenote.m4a"]
   },
+  cameraVideo: ["b.mp4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   media: [                   // her 10 photos for the collage board (portrait works best). Photos or videos.
@@ -415,11 +423,11 @@ function loadImg(box,src,ok){
 
 // background song: starts on her first tap, loops, and gets quieter (or pauses on iPhone) while a voice note or video plays
 const bgm=new Audio(); bgm.loop=true;
+bgm.onended=()=>{bgm.currentTime=0;bgm.play().catch(()=>{})};
 const vol=CONFIG.musicVolume||.5; bgm.volume=vol;
 const canVol=Math.abs(bgm.volume-vol)<.01;
 let bgmReady=false, wantPlay=false, bgmOff=false, resumeAfter=false, hiddenPause=false;
-const musBtn=$('mus');
-const setMus=()=>{const on=!bgm.paused;musBtn.textContent=on?'🎵':'🔇';musBtn.classList.toggle('beat',on);musBtn.setAttribute('aria-label',on?'Turn the music off':'Turn the music on')};
+const setMus=()=>{};
 function duck(on){
   if(!bgmReady) return;
   if(canVol){bgm.volume=on?Math.min(.12,vol):vol;return}
@@ -430,13 +438,12 @@ function tryAuto(){bgm.play().then(setMus).catch(()=>{bgm.muted=true;bgm.play().
 const GEST=['pointerup','click','keydown','touchend'];
 const gest=()=>{if(bgmOff||!bgmReady)return;bgm.muted=false;(bgm.paused?bgm.play():Promise.resolve()).then(()=>{setMus();GEST.forEach(t=>removeEventListener(t,gest,true))}).catch(()=>{})};
 GEST.forEach(t=>addEventListener(t,gest,true));
-musBtn.onclick=()=>{if(bgm.paused){bgmOff=false;bgm.play().then(setMus).catch(()=>{})}else{bgmOff=true;bgm.pause();setMus()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!bgm.paused){bgm.pause();hiddenPause=true}}else if(hiddenPause&&!bgmOff){hiddenPause=false;bgm.play().catch(()=>{})}});
 (async()=>{
   for(const src of CONFIG.music||[]){
     let ok=false;
     try{ok=(await fetch(src,{method:'HEAD'})).ok}catch(e){ok=location.protocol==='file:'}
-    if(ok){bgm.src=src;bgmReady=true;musBtn.classList.remove('off');const v=$('vol');if(v)v.classList.remove('off');setMus();tryAuto();return}
+    if(ok){bgm.src=src;bgmReady=true;const v=$('vol');if(v)v.classList.remove('off');setMus();tryAuto();return}
   }
 })();
 
@@ -642,6 +649,25 @@ coverPg.addEventListener('pointerup',e=>{
   const r=coverPg.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, em=['🎉','✨','💖','🎊','🌸','⭐'];
   rocket(x,y,0);
 });
+
+// the camera on the first screen plays a short video on loop (the photo stays as a fallback)
+(function(){
+  const win=document.querySelector('.cam .win'), srcs=CONFIG.cameraVideo||[];
+  if(!win||!srcs.length) return;
+  const v=el('video'); let k=0;
+  v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='auto'; v.style.opacity=0;
+  v.onerror=()=>{if(++k<srcs.length)v.src=srcs[k];else v.remove()};
+  v.onloadeddata=()=>{v.style.opacity=1;v.play&&v.play().catch(()=>{})};
+  v.src=srcs[0]; win.append(v);
+})();
+
+// the letter writes itself word by word (tap the paper to show it all at once)
+let wc=0;
+document.querySelectorAll('.paper p').forEach(p=>{
+  const words=p.textContent.split(/\s+/).filter(Boolean); p.textContent='';
+  words.forEach(w=>{const sp=el('span','w');sp.textContent=w;sp.style.setProperty('--w',wc++);p.append(sp);p.append(document.createTextNode(' '))});
+});
+document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>pp.classList.add('skip')));
 
 // the gate: surprise question, then the heart password
 (function(){
