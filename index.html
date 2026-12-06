@@ -357,6 +357,39 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .mpw input{width:100%;padding:.55rem .8rem;border:3px solid var(--pink);border-radius:999px;font:700 1.15rem 'Fredoka',sans-serif;text-align:center;letter-spacing:.18em;color:var(--ink);outline:none;background:#fff8fb}
 .mmsg{min-height:1.4rem;color:var(--deep)}
 .mbox.bad{animation:shk .5s}
+/* Vanshika Sun na Yaar: 24 animated cards (tap to move, hold to pause) */
+.pg.sna{padding:0;overflow:hidden;background:var(--bg,#ffd1dc);transition:background .6s;perspective:900px}
+.pg.sna>*{margin:0;max-width:none;width:auto}
+.sbar{position:absolute;left:.8rem;right:.8rem;top:calc(env(safe-area-inset-top,0px) + .7rem);display:flex;gap:2px;z-index:5}
+.sbar i{flex:1;height:4px;border-radius:2px;background:rgba(90,26,58,.2);overflow:hidden;position:relative}
+.sbar i::after{content:"";position:absolute;inset:0;background:var(--deep);transform:scaleX(0);transform-origin:left}
+.sbar i.done::after{transform:scaleX(1)}
+.sbar i.cur::after{animation:sfill var(--dur,5s) linear forwards}
+.sbar.paused i.cur::after{animation-play-state:paused}
+@keyframes sfill{to{transform:scaleX(1)}}
+.scard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:3.6rem 1.4rem 10rem;text-align:center}
+.scard.a0{animation:sa0 .6s cubic-bezier(.2,1.4,.4,1)}
+.scard.a1{animation:sa1 .7s ease-out}
+.scard.a2{animation:sa2 .6s cubic-bezier(.2,.9,.3,1.2)}
+.scard.a3{animation:sa3 .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes sa0{from{transform:scale(.6);opacity:0}}
+@keyframes sa1{from{transform:rotateY(90deg);opacity:0}}
+@keyframes sa2{from{transform:translateY(70px);opacity:0}}
+@keyframes sa3{from{transform:translateX(90px) rotate(8deg);opacity:0}}
+.snum{position:relative;width:min(38vw,140px);aspect-ratio:1;border-radius:50%;background:#fff;border:5px solid var(--pink);box-shadow:0 8px 0 var(--deep),0 14px 24px rgba(120,30,70,.3);display:grid;place-items:center;font:700 clamp(3rem,15vw,4.4rem)/1 'Fredoka',sans-serif;color:var(--hot);animation:snp .7s cubic-bezier(.2,1.6,.4,1) .15s backwards}
+@keyframes snp{from{transform:scale(0) rotate(-40deg)}}
+.snum small{position:absolute;bottom:13%;font:700 .8rem 'Special Elite',monospace;color:var(--ink);opacity:.7}
+.stxt{font:400 clamp(1.55rem,7.6vw,2.1rem)/1.25 'Patrick Hand','Caveat',cursive;color:var(--ink);background:rgba(255,255,255,.9);border-radius:18px;padding:.8rem 1rem;box-shadow:0 6px 16px rgba(120,30,70,.2);max-width:94%}
+.stxt .w{display:inline-block;animation:wr .45s ease-out backwards;animation-delay:calc(var(--w)*.09s + .35s)}
+.sstk{font-size:3.2rem;line-height:1;animation:wig2 1.8s ease-in-out infinite}
+@keyframes wig2{50%{transform:rotate(10deg) scale(1.1)}}
+.scard .cut{margin:.1rem 0}
+.sbtn{margin-top:.4rem}
+.szone{position:absolute;top:2.4rem;bottom:calc(env(safe-area-inset-bottom,0px) + 7.2rem);border:0;background:transparent;z-index:3}
+.szone.l{left:0;width:36%}
+.szone.r{right:0;width:64%}
+.shint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8.4rem);text-align:center;font-size:1.25rem;color:var(--deep);z-index:4;pointer-events:none;opacity:.85}
+.pg.sna>.snx{position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom,0px) + 5.4rem);width:auto;z-index:4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.msg .w{opacity:1!important}}
 </style>
 </head>
@@ -457,12 +490,13 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
   <div class="hud"><p class="ghint hand" id="ghint">drag around ✋ tap a photo</p><button class="nxt" type="button">Next &gt;&gt;</button></div>
 </section>
 
-<section class="pg anger" id="anger">
-  <h2 class="h2s">The days I was angry</h2>
-  <p class="lead">Love isn’t only roses. Tap each one to see what I really meant.</p>
-  <button class="card"><div class="box"><div class="face front"><small>that fight about…</small>Write what made you furious.</div><div class="face back"><small>what I really meant</small>I was scared of losing you, and I said it badly.</div></div></button>
-  <button class="card"><div class="box"><div class="face front"><small>the silent treatment</small>Write what hurt that day.</div><div class="face back"><small>what I know now</small>You were hurting too. I’d walk back a thousand times.</div></div></button>
-  <button class="card"><div class="box"><div class="face front"><small>the one I still tease you about</small>Write a funny, stubborn memory.</div><div class="face back"><small>the truth</small>Even angry, I wanted you next to me.</div></div></button>
+<section class="pg sna" id="sunna">
+  <div class="sbar" id="sbar"></div>
+  <div class="scard a0" id="scard"></div>
+  <button class="szone l" id="sprev" type="button" aria-label="Previous one"></button>
+  <button class="szone r" id="snext" type="button" aria-label="Next one"></button>
+  <p class="shint hand" id="shint">tap to move ›  hold to pause</p>
+  <button class="nxt snx" type="button">Next &gt;&gt;</button>
 </section>
 
 <section class="pg numbers" id="numbers">
@@ -523,6 +557,34 @@ const CONFIG = {
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
+  sunTitle: ["VANSHIKA","SUN NA YAAR"],   // the opening card of the 24-things page (one line per entry)
+  sunNaYaar: [               // your 24 short things (add, remove or change lines freely)
+    "Add thing #1 here",
+    "Add thing #2 here",
+    "Add thing #3 here",
+    "Add thing #4 here",
+    "Add thing #5 here",
+    "Add thing #6 here",
+    "Add thing #7 here",
+    "Add thing #8 here",
+    "Add thing #9 here",
+    "Add thing #10 here",
+    "Add thing #11 here",
+    "Add thing #12 here",
+    "Add thing #13 here",
+    "Add thing #14 here",
+    "Add thing #15 here",
+    "Add thing #16 here",
+    "Add thing #17 here",
+    "Add thing #18 here",
+    "Add thing #19 here",
+    "Add thing #20 here",
+    "Add thing #21 here",
+    "Add thing #22 here",
+    "Add thing #23 here",
+    "Add thing #24 here"
+  ],
+  sunSec: 5,                 // seconds each card stays before the next one comes (tap to move faster, hold to pause)
   heroIndex: 0,              // the photo with "Happy Birthday" popping on it (0 = the first photo)
   heartPhotos: [3,6],        // photos shown inside a heart shape
   media: [                   // her 10 photos for the collage board (portrait works best). Photos or videos.
@@ -861,6 +923,61 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
   let done=null;
   window.startIntro=()=>{if(done===null)done=setTimeout(()=>ask.classList.add('ready'),(t+1.2+(CONFIG.introHoldSec||3.5))*1000)};
   msg.addEventListener('click',()=>{clearTimeout(done);done=-1;msg.querySelectorAll('.w').forEach(w=>{w.style.animation='none';w.style.opacity=1;w.style.filter='none';w.style.transform='none'});setTimeout(()=>ask.classList.add('ready'),900)});
+})();
+
+// "Vanshika Sun na Yaar": the 24 things as animated cards (auto-advances, tap right = next, tap left = back, hold = pause)
+(function(){
+  const pg=$('sunna'); if(!pg) return;
+  const items=(CONFIG.sunNaYaar||[]).filter(Boolean), N=items.length;
+  const bar=$('sbar'), card=$('scard'), hint=$('shint');
+  const BG=['#ffd1dc','#ffe9a6','#cfeee0','#d9ccff','#ffd9c2','#cfe8ff'], SK=['🎈','🌸','💖','🦋','🎀','🌻','🧸','✨','🍰','🌷'], BS=['✨','💖','🎉','⭐','🌸'];
+  for(let i=0;i<N;i++) bar.append(document.createElement('i'));
+  const segs=[...bar.children], DUR=(CONFIG.sunSec||5)*1000;
+  let idx=-1, timer=null, paused=false, t0=0, left=DUR;
+  const cutRowS=(t,fs)=>{const r=el('div','cut');r.style.setProperty('--fs',fs);[...t].forEach((c,i)=>{if(c===' '){r.append(el('i'));return}const b=el('b');b.textContent=c;b.style.cssText=`--c:${CP[i%6]};--r:${(i*7)%9-4}deg;--t:${i%3===1?'#5a1a3a':'#fff'}`;r.append(b)});return r};
+  function burstAt(){for(let i=0;i<9;i++){const q=el('i','pp');q.textContent=BS[i%5];const a=rnd(0,Math.PI*2),d=rnd(70,150);q.style.cssText=`left:50%;top:34%;font-size:${rnd(1.1,1.8)}rem;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${rnd(0,360)}deg`;card.append(q);later(q,1300)}}
+  function render(){
+    card.innerHTML=''; card.classList.remove('a0','a1','a2','a3'); void card.offsetWidth; card.classList.add('a'+(((idx+1)%4+4)%4));
+    pg.style.setProperty('--bg',BG[((idx+1)%BG.length+BG.length)%BG.length]);
+    segs.forEach((sg,i)=>{sg.classList.toggle('done',i<idx||idx>=N);sg.classList.toggle('cur',i===idx);sg.style.setProperty('--dur',(DUR/1000)+'s')});
+    if(idx<0){
+      (CONFIG.sunTitle||['SUN NA YAAR']).forEach((t,k)=>card.append(cutRowS(t,k?'2rem':'1.6rem')));
+      const e=el('div','sstk');e.textContent='👂';card.append(e);
+      const sub=el('p','hand');sub.style.cssText='font-size:1.7rem;color:var(--deep)';sub.textContent=N+' things I want you to hear ♥';card.append(sub);
+      hint.textContent='tap to start ›'; return;
+    }
+    if(idx>=N){
+      card.append(cutRowS('HAPPY 24TH','2.2rem'));
+      const e=el('div','sstk');e.textContent='🎂';card.append(e);
+      const t=el('div','stxt');t.textContent='That’s all '+N+', Vanshika. Happy Birthday ♥';card.append(t);
+      const b=el('button','btn sbtn');b.type='button';b.textContent='↺ read again';b.onclick=ev=>{ev.stopPropagation();go(-1)};card.append(b);
+      hint.textContent='';burstAt();burstAt();return;
+    }
+    const num=el('div','snum');num.append(String(idx+1));const sm=el('small');sm.textContent='of '+N;num.append(sm);card.append(num);
+    const t=el('div','stxt');
+    items[idx].split(/\s+/).filter(Boolean).forEach((w,k)=>{const sp=el('span','w');sp.textContent=w;sp.style.setProperty('--w',k);t.append(sp);t.append(document.createTextNode(' '))});
+    card.append(t);
+    const e=el('div','sstk');e.textContent=SK[idx%SK.length];card.append(e);
+    hint.textContent=idx<2?'tap to move ›  hold to pause':'';
+    burstAt();
+  }
+  function schedule(ms){
+    clearTimeout(timer); if(paused||idx>=N) return;
+    left=ms==null?(idx<0?7000:DUR):ms; t0=Date.now();
+    timer=setTimeout(()=>{if(pg.classList.contains('on'))go(idx+1);else schedule(800)},left);
+  }
+  function go(i){idx=Math.max(-1,Math.min(N,i));render();schedule()}
+  [['sprev',-1],['snext',1]].forEach(([id,dir])=>{
+    const z=$(id); let hold=0, holding=false;
+    const resume=()=>{holding=false;paused=false;bar.classList.remove('paused');schedule(Math.max(600,left))};
+    z.addEventListener('pointerdown',()=>{holding=false;hold=setTimeout(()=>{holding=true;paused=true;bar.classList.add('paused');left-=Date.now()-t0;clearTimeout(timer)},320)});
+    z.addEventListener('pointerup',()=>{clearTimeout(hold);if(holding){resume();return}go(idx+dir)});
+    z.addEventListener('pointercancel',()=>{clearTimeout(hold);if(holding)resume()});
+  });
+  // start from the beginning each time she arrives on the page
+  let was=false;
+  setInterval(()=>{const on=pg.classList.contains('on');if(on&&!was){was=true;go(-1)}else if(!on&&was){was=false;clearTimeout(timer)}},400);
+  render();
 })();
 
 // the gate: countdown first. "OPEN IT NOW" only opens from her birthday (or with the bypass password); then the message and the surprise question
