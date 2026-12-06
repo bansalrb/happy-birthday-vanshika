@@ -105,8 +105,10 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .pg.gal{padding:0;overflow:hidden}
 .pg.gal>*{margin:0;max-width:none;width:auto}
 .board{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:#ffdbe6}
-.sheet{position:absolute;left:0;top:0;will-change:transform;background:repeating-linear-gradient(90deg,#fff 0 24px,#ffdbe6 24px 48px)}
-.sheet .pl{position:absolute;width:140px;cursor:pointer}
+.deco{position:absolute;left:0;top:0;will-change:transform;background:repeating-linear-gradient(90deg,#fff 0 24px,#ffdbe6 24px 48px)}
+.sheet{position:absolute;left:0;top:0;will-change:transform}
+.sheet .pl{position:absolute;width:140px;cursor:pointer;transform:rotate(calc(var(--rn,0)*(1 - var(--f,0))*1deg)) scale(calc(1 + var(--f,0)*.22));box-shadow:0 8px 18px rgba(120,30,70,.28),0 0 calc(var(--f,0)*44px) rgba(255,216,77,calc(var(--f,0)*.95));animation:pbob 5s ease-in-out infinite;animation-delay:var(--bd,0s)}
+@keyframes pbob{50%{translate:0 -6px}}
 .sheet .pl .im{aspect-ratio:4/5}
 .ttl{position:absolute;left:24px;top:36px;font:700 3.1rem/1 'Fredoka',sans-serif;color:#ff5fa2;-webkit-text-stroke:7px #fff;paint-order:stroke fill;text-shadow:0 5px 0 var(--deep),0 9px 12px rgba(120,30,70,.3);transform:rotate(-3deg);pointer-events:none}
 .scr2{position:absolute;font:400 2.1rem 'Pacifico',cursive;color:#3d9bd8;-webkit-text-stroke:5px #fff;paint-order:stroke fill;transform:rotate(-6deg);pointer-events:none}
@@ -275,17 +277,18 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 #ask{gap:.7rem}
 #ask .cam{width:min(66vw,250px);padding:.6rem}
 .swap{display:flex;flex-direction:column;align-items:center;gap:.7rem;width:min(92vw,360px)}
-.msg{width:100%;background:rgba(255,255,255,.92);border:3px dashed var(--pink);border-radius:16px;padding:.6rem .8rem;font:400 1.05rem/1.3 'Patrick Hand','Caveat',cursive;color:var(--ink);text-align:center;box-shadow:0 6px 16px rgba(120,30,70,.2)}
+.msg{width:100%;background:rgba(255,255,255,.92);border:3px dashed var(--pink);border-radius:16px;padding:.6rem .8rem;font:400 1.35rem/1.3 'Patrick Hand','Caveat',cursive;color:var(--ink);text-align:center;box-shadow:0 6px 16px rgba(120,30,70,.2)}
 .msg .ln{display:block;margin-bottom:.35rem}
-.msg .ln:first-child{font:700 1.5rem/1.1 'Caveat',cursive;color:var(--hot)}
+.msg .ln:first-child{font:700 1.9rem/1.1 'Caveat',cursive;color:var(--hot)}
 .msg .w{display:inline-block;opacity:0;animation:wslow 1.2s ease-out forwards;animation-delay:var(--t)}
 @keyframes wslow{from{opacity:0;transform:translateY(10px) scale(.95);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 .qblock{opacity:0;pointer-events:none;transition:opacity 1.3s;display:flex;flex-direction:column;align-items:center;gap:.55rem}
 #ask.ready .qblock{opacity:1;pointer-events:auto}
-.qblock .q{font-size:clamp(1.55rem,8vw,2.2rem);-webkit-text-stroke:5px #fff}
-.qblock .btn{font-size:1.05rem;padding:.3rem 1.3rem}
-.qblock .vol{font-size:1.15rem}
-@media (max-height:640px){.msg{font-size:.95rem}.msg .ln:first-child{font-size:1.35rem}#ask .cam{width:min(56vw,200px)}.qblock .q{font-size:1.45rem}}
+.qblock .q{font-size:clamp(1.9rem,10vw,2.7rem);-webkit-text-stroke:6px #fff}
+.qblock .btn{font-size:1.25rem;padding:.4rem 1.5rem}
+.qblock .vol{font-size:1.3rem}
+#tmr .cam{width:min(58vw,230px);padding:.5rem;margin-top:1rem}
+@media (max-height:640px){.msg{font-size:1.15rem}.msg .ln:first-child{font-size:1.6rem}.qblock .q{font-size:1.7rem}#tmr .cam{width:min(46vw,170px)}.cu b{font-size:2.6rem}}
 /* camera video: never show phone play/pause buttons, always keep playing */
 .cam .win video{pointer-events:none}
 .win video::-webkit-media-controls{display:none!important}
@@ -304,15 +307,56 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .tttl{font-size:clamp(1.9rem,9.5vw,2.8rem);line-height:1.05;color:#fff;text-shadow:0 0 18px #ff5d8f,0 3px 0 #c92a6e}
 .scr.tmr .thi,.scr.tmr .tttl{animation:fadeup 1.2s backwards}
 .tmid{display:flex;flex-direction:column;align-items:center;gap:.8rem}
-.clock{display:flex;gap:.5rem}
-.cu{min-width:70px;padding:.55rem .3rem .4rem;border-radius:16px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-align:center;box-shadow:0 0 18px rgba(255,93,143,.35)}
-.cu b{display:block;font:700 2.5rem/1 'Fredoka',sans-serif;text-shadow:0 0 14px #ff5d8f;font-variant-numeric:tabular-nums}
-.cu small{font:.78rem 'Special Elite',monospace;opacity:.85}
+.clock{display:flex;gap:.4rem;width:100%;max-width:360px}
+.cu{flex:1;min-width:0;padding:.65rem .2rem .45rem;border-radius:16px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-align:center;box-shadow:0 0 18px rgba(255,93,143,.35)}
+.cu b{display:block;font:700 3.1rem/1 'Fredoka',sans-serif;text-shadow:0 0 14px #ff5d8f;font-variant-numeric:tabular-nums}
+.cu small{font:.85rem 'Special Elite',monospace;opacity:.9}
 .cu.tick b{animation:tpop .4s ease-out}
 @keyframes tpop{from{transform:scale(1.25)}}
 .tsub{font-size:1.7rem;color:#ffd9e8}
 .tbtn{font-size:1.5rem;padding:.55rem 2rem;animation:pulseb 1.6s ease-in-out infinite}
 @keyframes pulseb{50%{transform:scale(1.07)}}
+/* gallery: depth, happy birthday popping, heart photos, petals */
+.dc{position:absolute;opacity:.55;animation:dcb 6s ease-in-out infinite}
+@keyframes dcb{50%{transform:translateY(-10px) rotate(8deg)}}
+.ttl{animation:ttlf 5s ease-in-out infinite}
+@keyframes ttlf{50%{transform:rotate(-3deg) translateY(-6px)}}
+.hb{position:absolute;left:0;right:0;bottom:48px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:hbpop 4.2s ease-in-out infinite}
+.hb .cut b{font-size:1.15rem}
+@keyframes hbpop{0%,8%{transform:scale(0) rotate(-14deg);opacity:0}16%{transform:scale(1.25) rotate(4deg);opacity:1}22%,70%{transform:scale(1) rotate(-2deg);opacity:1}80%{transform:scale(1.08) rotate(2deg);opacity:1}90%,100%{transform:scale(0) rotate(10deg);opacity:0}}
+.hb::before,.hb::after{content:"✨";position:absolute;font-size:1.5rem;animation:twk 1s ease-in-out infinite}
+.hb::before{left:4px;top:-16px}
+.hb::after{right:4px;bottom:-8px;animation-delay:-.5s}
+@keyframes twk{50%{transform:scale(1.4) rotate(20deg);opacity:.6}}
+.sheet .hrtp{padding:0;background:none;box-shadow:none;filter:drop-shadow(0 6px 8px rgba(120,30,70,.3)) drop-shadow(0 0 calc(var(--f,0)*18px) rgba(255,216,77,calc(var(--f,0)*.95)))}
+.hrtp::before{display:none}
+.sheet .hrtp .im{aspect-ratio:1/.95;clip-path:url(#heart);background:#fff;overflow:hidden}
+.hrtp .im img,.hrtp .im video{width:90%;height:90%;margin:5%;clip-path:url(#heart);object-fit:cover}
+.hrtp .cp{bottom:-26px}
+.gpet{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.gp{position:absolute;top:-20px;border-radius:150% 0 150% 0;opacity:.8;animation:gfall linear infinite}
+@keyframes gfall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(30px,calc(55*var(--dv))) rotate(180deg)}100%{transform:translate(-10px,calc(112*var(--dv))) rotate(360deg)}}
+/* "please wait" box (when it is not her birthday yet) */
+.mdl{position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:1.2rem;background:rgba(30,6,40,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.mdl.show{display:flex;animation:fadein .3s}
+@keyframes fadein{from{opacity:0}}
+.mbox{position:relative;width:min(88vw,340px);background:#fff;border:4px solid var(--pink);border-radius:26px;padding:1.5rem 1.1rem 1.1rem;text-align:center;box-shadow:0 8px 0 var(--deep),0 20px 40px rgba(0,0,0,.45);color:var(--ink);animation:popin .5s cubic-bezier(.2,1.4,.4,1)}
+.mbox::before{content:"";position:absolute;inset:6px;border:2px dashed rgba(255,127,176,.6);border-radius:20px;pointer-events:none}
+@keyframes popin{from{transform:scale(.6) translateY(30px);opacity:0}}
+.mic{font-size:3.4rem;line-height:1;animation:bnc 1.6s ease-in-out infinite}
+.mbox h3{font:700 1.7rem/1.1 'Fredoka',sans-serif;color:var(--hot);margin:.3rem 0 .5rem}
+.mbox p{font:400 1.3rem/1.35 'Patrick Hand','Caveat',cursive}
+.mbox .by{font-weight:700;color:var(--deep)}
+.mbox .mdate{font:700 1.6rem/1.1 'Caveat',cursive;color:var(--deep);margin-top:.4rem}
+.mrow{display:flex;justify-content:center;margin-top:.8rem}
+.mlink{background:none;border:0;color:var(--deep);font:700 1.2rem 'Caveat',cursive;text-decoration:underline;cursor:pointer;margin-top:.5rem;padding:.2rem .5rem}
+.mpw{display:none;margin-top:.5rem;flex-direction:column;align-items:center;gap:.5rem}
+.mbox.pwopen .mpw{display:flex}
+.mbox.pwopen .mlink{display:none}
+.mpw small{font:.78rem/1.25 'Special Elite',monospace;color:#7a3a58}
+.mpw input{width:100%;padding:.55rem .8rem;border:3px solid var(--pink);border-radius:999px;font:700 1.15rem 'Fredoka',sans-serif;text-align:center;letter-spacing:.18em;color:var(--ink);outline:none;background:#fff8fb}
+.mmsg{min-height:1.4rem;color:var(--deep)}
+.mbox.bad{animation:shk .5s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.msg .w{opacity:1!important}}
 </style>
 </head>
@@ -321,11 +365,12 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 <div id="rot">Please hold your phone upright 💛</div>
 
 <!-- GATE: countdown, then password, then the camera message and the surprise question -->
-<div id="gate" role="dialog" aria-label="Unlock your birthday surprise">
+<div id="gate" role="dialog" aria-label="Countdown to your birthday">
   <div class="scr tmr" id="tmr">
     <div class="tbg" id="tbg"></div>
     <div class="fxl" id="tfx"></div>
     <div class="ttop"><p class="thi hand">Hi Vanshika,</p><h1 class="tttl fd" id="tttl">Time for your birthday!</h1></div>
+    <div class="cam"><span class="fav hand">My Favourite Person ↷</span><div class="win" data-photo="cover"></div><div class="lens"></div></div>
     <div class="tmid">
       <div class="clock" id="clock">
         <div class="cu"><b id="td">00</b><small>days</small></div>
@@ -338,7 +383,6 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
     <button class="btn tbtn" id="openit" type="button">OPEN IT NOW</button>
   </div>
   <div class="scr hide" id="ask">
-    <div class="cam"><span class="fav hand">My Favourite Person ↷</span><div class="win" data-photo="cover"></div><div class="lens"></div></div>
     <div class="swap">
       <div class="msg" id="msg"></div>
       <div class="qblock">
@@ -353,13 +397,22 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
     <h1 class="fd q">NOOOO!!!<br>TRY AGAIN</h1>
     <button class="btn" id="back" type="button">&lt;&lt;BACKK</button>
   </div>
-  <div class="scr hide" id="pw">
-    <div class="hrt"><i></i><div class="ph" data-photo="lock"></div></div>
-    <div class="panel">
-      <h3>ENTER PASSWORD 🔒</h3>
-      <p class="plabel" id="plabel">Enter DOB of the person who loves you the most (DDMMYYYY)</p>
-      <div class="pcs" id="pcs"></div>
-      <div class="pad" id="pad"></div>
+  <div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-label="Please wait for your birthday">
+    <div class="mbox" id="mbox">
+      <span class="stk" style="left:-16px;top:-24px;--s:2.3rem">🎈</span>
+      <span class="stk" style="right:-14px;top:-20px;--s:2.3rem">🎀</span>
+      <div class="mic">🎁</div>
+      <h3>Please wait, Vanshika</h3>
+      <p>Let your birthday arrive.<br><span class="by">Rohan</span> has done all efforts to make this special.</p>
+      <p class="hand mdate" id="mdate"></p>
+      <div class="mrow"><button class="btn" id="mok" type="button">OK, I’ll wait</button></div>
+      <button class="mlink" id="mlink" type="button">Have a password?</button>
+      <div class="mpw">
+        <small id="mhint"></small>
+        <input id="bpw" type="password" inputmode="numeric" autocomplete="off" placeholder="password" aria-label="Password">
+        <button class="btn" id="mgo" type="button">Unlock</button>
+        <p class="hand mmsg" id="mmsg"></p>
+      </div>
     </div>
   </div>
 </div>
@@ -394,10 +447,12 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 
 <section class="pg gal" id="gallery">
   <div class="board" id="board">
+    <div class="deco" id="deco"></div>
     <div class="sheet" id="sheet">
       <h2 class="ttl">MY FAVOURITE<br>PERSON</h2>
     </div>
   </div>
+  <div class="gpet" id="gpet"></div>
   <button class="gback" type="button" aria-label="Previous page">‹</button>
   <div class="hud"><p class="ghint hand" id="ghint">drag around ✋ tap a photo</p><button class="nxt" type="button">Next &gt;&gt;</button></div>
 </section>
@@ -446,8 +501,8 @@ const CONFIG = {
   editMode: true,            // true = shows "Add photo" boxes where a photo is missing. Set to false before you send it to her.
   gate: true,                // the opening screens: countdown, password, camera message + surprise question (false = skip them)
   birthday: "2026-12-16T00:00:00",   // her birthday: the countdown runs to this moment (local time on her phone)
-  passcode: "26031997",      // the numbers she must enter (a date of birth, DDMMYYYY)
-  passHint: "",              // optional hint shown after a wrong try
+  passcode: "26031997",      // bypass password: with it, "OPEN IT NOW" works even before her birthday (she types it in the "please wait" box)
+  passHint: "Hint: the date of birth of the person who loves you the most (DDMMYYYY)",   // shown in the password box
   photos: {                  // single photos (the page also tries .jpg/.jpeg and the photos/ folder by itself)
     cover:  ["1.png","photos/1.png"],       // first page and the camera on the surprise screen
     lock:   ["2.jpeg","photos/2.jpeg"],     // the heart on the lock / password screen
@@ -468,6 +523,8 @@ const CONFIG = {
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
+  heroIndex: 0,              // the photo with "Happy Birthday" popping on it (0 = the first photo)
+  heartPhotos: [3,6],        // photos shown inside a heart shape
   media: [                   // her 10 photos for the collage board (portrait works best). Photos or videos.
     {src:"photos/g1.jpg",  caption:"my favourite smile"},
     {src:"photos/g2.jpg",  caption:"you being you"},
@@ -527,19 +584,30 @@ document.querySelectorAll('[data-cut]').forEach(h=>{[...h.dataset.cut].forEach((
 document.title='Happiest Birthday '+CONFIG.name;
 document.querySelectorAll('[data-photo]').forEach(b=>loadImg(b,CONFIG.photos[b.dataset.photo]));
 
-// page 3: a movable scrapbook board of her photos
-const board=$('board'), sheet=$('sheet'), SW=780, SH=1440, TP=['rgba(255,222,120,.85)','rgba(255,160,200,.8)','rgba(150,220,255,.8)','rgba(190,240,190,.85)'];
-sheet.style.width=SW+'px'; sheet.style.height=SH+'px';
+// page 3: a movable scrapbook board of her photos. Photos grow and straighten as they pass the centre, one photo has "Happy Birthday" popping on it, and the background moves slower for depth.
+const board=$('board'), sheet=$('sheet'), deco=$('deco'), SW=780, SH=1440, TP=['rgba(255,222,120,.85)','rgba(255,160,200,.8)','rgba(150,220,255,.8)','rgba(190,240,190,.85)'];
+sheet.style.width=SW+'px'; sheet.style.height=SH+'px'; deco.style.width=SW+'px'; deco.style.height=SH+'px';
 const colX=[25,210,395,580], rowY=[225,465,705,945,1185];
+const pols=[], hero=CONFIG.heroIndex==null?0:CONFIG.heroIndex, hearts=CONFIG.heartPhotos||[3,6];
+const cutRow=t=>{const r=el('div','cut');[...t].forEach((c,i)=>{const b=el('b');b.textContent=c;b.style.cssText=`--c:${CP[i%6]};--r:${(i*7)%9-4}deg;--t:${i%3===1?'#5a1a3a':'#fff'}`;r.append(b)});return r};
 [[0,0],[0,2],[1,1],[1,3],[2,0],[2,2],[3,1],[3,3],[4,0],[4,2]].forEach(([r,c],i)=>{
   const m=CONFIG.media[i]; if(!m) return;
-  const p=el('figure','pl'), im=el('div','im'), cp=el('figcaption','cp hand');
+  const isHero=i===hero, isHeart=hearts.indexOf(i)>=0;
+  const p=el('figure','pl'+(isHeart?' hrtp':'')), im=el('div','im'), cp=el('figcaption','cp hand');
+  const w=isHero?190:isHeart?150:140, h=isHero?258:isHeart?142:196, x=colX[c]+rnd(-8,8), y=rowY[r]+rnd(-8,8);
   p.dataset.i=i; cp.textContent=m.caption||'';
-  p.style.cssText=`left:${colX[c]+rnd(-8,8)}px;top:${rowY[r]+rnd(-8,8)}px;--r:${rnd(-7,7)}deg;--tp:${TP[i%4]}`;
-  p.append(im,cp); sheet.append(p);
+  p.style.cssText=`left:${x}px;top:${y}px;width:${w}px;--rn:${rnd(-7,7).toFixed(1)};--tp:${TP[i%4]};--bd:${(-rnd(0,5)).toFixed(1)}s`;
+  p.append(im,cp);
+  if(isHero){const hb=el('div','hb');hb.append(cutRow('HAPPY'),cutRow('BIRTHDAY'));p.append(hb)}
+  sheet.append(p); pols.push({e:p,cx:x+w/2,cy:y+h/2});
   if(isVid(m)){const v=el('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=m.src+'#t=0.1';v.onerror=()=>im.classList.add('miss');im.append(v);const pb=el('span','pb');pb.textContent='▶';im.append(pb)}
   else loadImg(im,m.src,ok=>m.ok=ok);
 });
+// floating doodles on the slower background layer, and soft petals falling over the page
+const DD=['🎈','🌸','✨','🦋','💖','⭐','🎀','🌷','🎉','🌼'];
+for(let i=0;i<22;i++){const d=el('span','dc');d.textContent=DD[i%DD.length];d.style.cssText=`left:${rnd(0,SW-40)}px;top:${rnd(0,SH-40)}px;font-size:${rnd(1.8,3.6)}rem;animation-delay:${-rnd(0,6)}s`;deco.append(d)}
+const gpet=$('gpet'), GP=['#ff8fab','#ffc2d1','#ffffff','#ffd23f','#ff5d8f'];
+for(let i=0;i<14;i++){const q=el('i','gp'),w=rnd(9,16);q.style.cssText=`left:${rnd(0,100)}%;width:${w}px;height:${w*1.35}px;background:${GP[i%5]};animation-duration:${rnd(9,16)}s;animation-delay:${-rnd(0,14)}s`;gpet.append(q)}
 [[0,1,'tag','closest to my heart'],[0,3,'stk','🌸🎀'],[1,0,'scr','Happy Birthday'],[1,2,'stk','🧸'],[2,1,'tag','making memories with you is my favourite thing to do'],[2,3,'stk','🦋🌷'],[3,0,'tag','you are my sunshine ☀️'],[3,2,'stk','🍰'],[4,1,'tag','I love you, always'],[4,3,'stk','🌻💐']].forEach(([r,c,k,t],i)=>{
   const e=k==='tag'?el('div','tag'):k==='scr'?el('div','scr2'):el('span','stk');
   e.textContent=t; e.style.left=(colX[c]+(k==='tag'?0:10))+'px'; e.style.top=(rowY[r]+(k==='stk'?40:60))+'px';
@@ -547,7 +615,12 @@ const colX=[25,210,395,580], rowY=[225,465,705,945,1185];
   sheet.append(e);
 });
 let px=0,py=0,vx=0,vy=0,drag=false,sx=0,sy=0,ox=0,oy=0,moved=0,lx=0,ly=0,lt=0,down=null,raf=0;
-const put=()=>{px=Math.max(Math.min(0,board.clientWidth-SW),Math.min(0,px));py=Math.max(Math.min(0,board.clientHeight-SH),Math.min(0,py));sheet.style.transform=`translate3d(${px}px,${py}px,0)`};
+const put=()=>{
+  px=Math.max(Math.min(0,board.clientWidth-SW),Math.min(0,px));py=Math.max(Math.min(0,board.clientHeight-SH),Math.min(0,py));
+  sheet.style.transform=`translate3d(${px}px,${py}px,0)`; deco.style.transform=`translate3d(${px*.55}px,${py*.55}px,0)`;
+  const cxv=board.clientWidth/2, cyv=board.clientHeight/2;
+  pols.forEach(o=>{const d=Math.hypot(o.cx+px-cxv,o.cy+py-cyv),f=Math.max(0,1-d/170);o.e.style.setProperty('--f',f.toFixed(3));o.e.style.zIndex=f>.45?6:2});
+};
 board.addEventListener('pointerdown',e=>{inertia=false;idleUntil=Infinity;drag=true;sx=e.clientX;sy=e.clientY;ox=px;oy=py;moved=0;vx=vy=0;lx=e.clientX;ly=e.clientY;lt=performance.now();down=e.target.closest('.pl');cancelAnimationFrame(raf);board.setPointerCapture(e.pointerId);$('ghint').classList.add('off')});
 board.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;moved=Math.max(moved,Math.abs(dx),Math.abs(dy));px=ox+dx;py=oy+dy;const n=performance.now(),dt=Math.max(1,n-lt);vx=(e.clientX-lx)/dt;vy=(e.clientY-ly)/dt;lx=e.clientX;ly=e.clientY;lt=n;put()});
 let inertia=false, idleUntil=0;
@@ -555,7 +628,7 @@ const up=()=>{if(!drag)return;drag=false;idleUntil=Date.now()+3500;if(moved<8){i
 board.addEventListener('pointerup',up); board.addEventListener('pointercancel',up);
 addEventListener('resize',put); put();
 // very slow auto-drift: the board glides by itself like a slow carousel, and pauses while she touches it
-let ax=-.012, ay=-.009, lastT=0;
+let ax=-.026, ay=-.018, lastT=0;
 const galPg=$('gallery'), calmDrift=matchMedia('(prefers-reduced-motion:reduce)').matches;
 (function drift(now){
   requestAnimationFrame(drift);
@@ -790,12 +863,12 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
   msg.addEventListener('click',()=>{clearTimeout(done);done=-1;msg.querySelectorAll('.w').forEach(w=>{w.style.animation='none';w.style.opacity=1;w.style.filter='none';w.style.transform='none'});setTimeout(()=>ask.classList.add('ready'),900)});
 })();
 
-// the gate: countdown, then the heart password, then the camera message and the surprise question
+// the gate: countdown first. "OPEN IT NOW" only opens from her birthday (or with the bypass password); then the message and the surprise question
 (function(){
   const gate=$('gate');
   if(!CONFIG.gate){gate.remove();return}
-  const tmr=$('tmr'), ask=$('ask'), nope=$('nope'), pw=$('pw'); let no=0;
-  const scrTo=s=>[tmr,ask,nope,pw].forEach(x=>x.classList.toggle('hide',x!==s));
+  const tmr=$('tmr'), ask=$('ask'), nope=$('nope'); let no=0;
+  const scrTo=s=>[tmr,ask,nope].forEach(x=>x.classList.toggle('hide',x!==s));
   // live countdown to her birthday
   const target=new Date(CONFIG.birthday||'2026-12-16T00:00:00').getTime();
   const label=new Date(target).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
@@ -809,44 +882,30 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
     if(over!==wasOver){wasOver=over;$('tttl').textContent=over?'Happy Birthday!':'Time for your birthday!';$('tsub').textContent=over?'Today is the day 🎉':'until '+label}
   }
   tickClock(); setInterval(tickClock,250);
-  $('openit').onclick=()=>scrTo(pw);
+  // OPEN IT NOW: only on/after her birthday, otherwise the "please wait" box (with a bypass password)
+  const mdl=$('mdl'), mbox=$('mbox'), bpw=$('bpw'), mmsg=$('mmsg');
+  $('mdate').textContent='see you on '+label+' 💛'; $('mhint').textContent=CONFIG.passHint||'';
+  const isOpen=()=>Date.now()>=target;
+  function proceed(){
+    mdl.classList.remove('show');
+    cannon(tmrStage); firework(tmrStage); navigator.vibrate&&navigator.vibrate(40);
+    setTimeout(()=>{scrTo(ask);if(window.startIntro)startIntro()},1000);
+  }
+  $('openit').onclick=()=>{if(isOpen())return proceed();mbox.classList.remove('pwopen','bad');mmsg.textContent='';mdl.classList.add('show')};
+  $('mok').onclick=()=>mdl.classList.remove('show');
+  $('mlink').onclick=()=>{mbox.classList.add('pwopen');if(bpw.focus)bpw.focus()};
+  function tryPw(){
+    if(bpw.value.trim()===String(CONFIG.passcode)){bpw.value='';return proceed()}
+    mbox.classList.remove('bad');void mbox.offsetWidth;mbox.classList.add('bad');
+    mmsg.textContent='oops, not quite, try again 🙈'; bpw.value=''; navigator.vibrate&&navigator.vibrate([60,40,60]);
+  }
+  $('mgo').onclick=tryPw; bpw.addEventListener('keydown',e=>{if(e.key==='Enter')tryPw()});
+  // the surprise question
   $('yes').onclick=()=>finish();
   $('no').onclick=()=>{no++;scrTo(nope)};
   $('back').onclick=()=>{scrTo(ask);$('yes').style.setProperty('--s',Math.min(1.5,1+no*.14));$('no').style.setProperty('--s',Math.max(.6,1-no*.1))};
   const fe=['🌸','💖','🎀','✨','🌻','🦋','💌','🧸'];
   for(let i=0;i<14;i++){const f=el('span','fl');f.textContent=fe[i%fe.length];f.style.cssText=`left:${rnd(0,95)}%;font-size:${rnd(1.2,2.4)}rem;animation-duration:${rnd(9,17)}s;animation-delay:${-rnd(0,15)}s;opacity:.75`;gate.prepend(f)}
-  // heart password
-  const pad=$('pad'), pcs=$('pcs'), lab=$('plabel'), L0=lab.textContent, CODE=String(CONFIG.passcode), KEYS=['1','2','3','4','5','6','7','8','9','','0','⌫'];
-  for(let i=0;i<CODE.length;i++) pcs.appendChild(document.createElement('i'));
-  const slots=[...pcs.children];
-  let entry='', done=false, wrong=0;
-  const paint=()=>slots.forEach((s,i)=>{const f=i<entry.length;s.textContent=f?'💚':'';s.classList.toggle('f',f)});
-  const back=()=>{if(!done){entry=entry.slice(0,-1);paint()}};
-  KEYS.forEach(k=>{
-    if(!k){pad.appendChild(document.createElement('span'));return}
-    const b=el('button'); b.type='button';
-    if(k==='⌫'){b.className='bk';b.textContent='⌫';b.setAttribute('aria-label','Delete');b.onclick=back}
-    else{b.textContent='💚';b.dataset.d=k;b.setAttribute('aria-label',k);b.onclick=()=>press(k)}
-    pad.appendChild(b);
-  });
-  addEventListener('keydown',e=>{if(!gate.isConnected||pw.classList.contains('hide'))return;if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')back()});
-  function press(d){
-    if(done||entry.length>=CODE.length) return;
-    entry+=d; paint(); navigator.vibrate&&navigator.vibrate(12);
-    if(entry.length<CODE.length) return;
-    if(entry===CODE) return unlock();
-    wrong++; pcs.classList.add('bad'); navigator.vibrate&&navigator.vibrate([60,40,60]);
-    lab.textContent=(CONFIG.passHint&&wrong>1)?CONFIG.passHint:'oops, not quite, try again 🙈';
-    setTimeout(()=>{pcs.classList.remove('bad');entry='';paint();lab.textContent=L0},1100);
-  }
-  function unlock(){
-    if(done) return; done=true;
-    gate.classList.add('open'); lab.textContent='unlocked ✨';
-    navigator.vibrate&&navigator.vibrate(40);
-    const em=['✨','💖','🌻','🌸','🎀','🌼','🦋'];
-    for(let i=0;i<44;i++){const p=el('i','pt');p.textContent=em[i%em.length];const a=rnd(0,Math.PI*2),r=rnd(90,200);p.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;--r:${rnd(0,360)}deg;animation-delay:${rnd(0,.25)}s`;pw.appendChild(p)}
-    setTimeout(()=>{scrTo(ask);if(window.startIntro)startIntro()},1300);
-  }
   // YES: the gate lifts and the Happy Birthday page begins with the crackers
   function finish(){
     gate.classList.add('leave');
