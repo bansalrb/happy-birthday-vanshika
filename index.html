@@ -286,6 +286,33 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .qblock .btn{font-size:1.05rem;padding:.3rem 1.3rem}
 .qblock .vol{font-size:1.15rem}
 @media (max-height:640px){.msg{font-size:.95rem}.msg .ln:first-child{font-size:1.35rem}#ask .cam{width:min(56vw,200px)}.qblock .q{font-size:1.45rem}}
+/* camera video: never show phone play/pause buttons, always keep playing */
+.cam .win video{pointer-events:none}
+.win video::-webkit-media-controls{display:none!important}
+.win video::-webkit-media-controls-panel{display:none!important}
+.win video::-webkit-media-controls-enclosure{display:none!important}
+.win video::-webkit-media-controls-overlay-play-button{display:none!important}
+.win video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+.win video::-webkit-media-controls-play-button{display:none!important}
+/* countdown screen (first screen of the gate) */
+.scr.tmr{justify-content:space-between;background:radial-gradient(ellipse at 50% 105%,rgba(255,120,80,.38),transparent 55%),linear-gradient(180deg,#07021f 0%,#1c0840 45%,#4a0f55 100%);color:#fff;overflow:hidden}
+.scr.tmr>*{position:relative;z-index:2}
+.scr.tmr>.tbg{position:absolute;inset:0;z-index:0}
+.scr.tmr>.fxl{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.ttop{display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.thi{font-size:2.2rem;color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.6)}
+.tttl{font-size:clamp(1.9rem,9.5vw,2.8rem);line-height:1.05;color:#fff;text-shadow:0 0 18px #ff5d8f,0 3px 0 #c92a6e}
+.scr.tmr .thi,.scr.tmr .tttl{animation:fadeup 1.2s backwards}
+.tmid{display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.clock{display:flex;gap:.5rem}
+.cu{min-width:70px;padding:.55rem .3rem .4rem;border-radius:16px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-align:center;box-shadow:0 0 18px rgba(255,93,143,.35)}
+.cu b{display:block;font:700 2.5rem/1 'Fredoka',sans-serif;text-shadow:0 0 14px #ff5d8f;font-variant-numeric:tabular-nums}
+.cu small{font:.78rem 'Special Elite',monospace;opacity:.85}
+.cu.tick b{animation:tpop .4s ease-out}
+@keyframes tpop{from{transform:scale(1.25)}}
+.tsub{font-size:1.7rem;color:#ffd9e8}
+.tbtn{font-size:1.5rem;padding:.55rem 2rem;animation:pulseb 1.6s ease-in-out infinite}
+@keyframes pulseb{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.msg .w{opacity:1!important}}
 </style>
 </head>
@@ -293,9 +320,24 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="heart" clipPathUnits="objectBoundingBox"><path d="M0.5,0.93 C0.12,0.62 0,0.42 0,0.27 C0,0.11 0.12,0 0.26,0 C0.37,0 0.46,0.06 0.5,0.15 C0.54,0.06 0.63,0 0.74,0 C0.88,0 1,0.11 1,0.27 C1,0.42 0.88,0.62 0.5,0.93Z"/></clipPath></defs></svg>
 <div id="rot">Please hold your phone upright 💛</div>
 
-<!-- GATE: surprise question, then password -->
+<!-- GATE: countdown, then password, then the camera message and the surprise question -->
 <div id="gate" role="dialog" aria-label="Unlock your birthday surprise">
-  <div class="scr" id="ask">
+  <div class="scr tmr" id="tmr">
+    <div class="tbg" id="tbg"></div>
+    <div class="fxl" id="tfx"></div>
+    <div class="ttop"><p class="thi hand">Hi Vanshika,</p><h1 class="tttl fd" id="tttl">Time for your birthday!</h1></div>
+    <div class="tmid">
+      <div class="clock" id="clock">
+        <div class="cu"><b id="td">00</b><small>days</small></div>
+        <div class="cu"><b id="th">00</b><small>hours</small></div>
+        <div class="cu"><b id="tm">00</b><small>minutes</small></div>
+        <div class="cu" id="tsc"><b id="ts">00</b><small>seconds</small></div>
+      </div>
+      <p class="tsub hand" id="tsub"></p>
+    </div>
+    <button class="btn tbtn" id="openit" type="button">OPEN IT NOW</button>
+  </div>
+  <div class="scr hide" id="ask">
     <div class="cam"><span class="fav hand">My Favourite Person ↷</span><div class="win" data-photo="cover"></div><div class="lens"></div></div>
     <div class="swap">
       <div class="msg" id="msg"></div>
@@ -402,7 +444,8 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 const CONFIG = {
   name: "Vanshika",
   editMode: true,            // true = shows "Add photo" boxes where a photo is missing. Set to false before you send it to her.
-  gate: true,                // the surprise question + password screens (false = skip them)
+  gate: true,                // the opening screens: countdown, password, camera message + surprise question (false = skip them)
+  birthday: "2026-12-16T00:00:00",   // her birthday: the countdown runs to this moment (local time on her phone)
   passcode: "26031997",      // the numbers she must enter (a date of birth, DDMMYYYY)
   passHint: "",              // optional hint shown after a wrong try
   photos: {                  // single photos (the page also tries .jpg/.jpeg and the photos/ folder by itself)
@@ -505,11 +548,25 @@ const colX=[25,210,395,580], rowY=[225,465,705,945,1185];
 });
 let px=0,py=0,vx=0,vy=0,drag=false,sx=0,sy=0,ox=0,oy=0,moved=0,lx=0,ly=0,lt=0,down=null,raf=0;
 const put=()=>{px=Math.max(Math.min(0,board.clientWidth-SW),Math.min(0,px));py=Math.max(Math.min(0,board.clientHeight-SH),Math.min(0,py));sheet.style.transform=`translate3d(${px}px,${py}px,0)`};
-board.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=px;oy=py;moved=0;vx=vy=0;lx=e.clientX;ly=e.clientY;lt=performance.now();down=e.target.closest('.pl');cancelAnimationFrame(raf);board.setPointerCapture(e.pointerId);$('ghint').classList.add('off')});
+board.addEventListener('pointerdown',e=>{inertia=false;idleUntil=Infinity;drag=true;sx=e.clientX;sy=e.clientY;ox=px;oy=py;moved=0;vx=vy=0;lx=e.clientX;ly=e.clientY;lt=performance.now();down=e.target.closest('.pl');cancelAnimationFrame(raf);board.setPointerCapture(e.pointerId);$('ghint').classList.add('off')});
 board.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;moved=Math.max(moved,Math.abs(dx),Math.abs(dy));px=ox+dx;py=oy+dy;const n=performance.now(),dt=Math.max(1,n-lt);vx=(e.clientX-lx)/dt;vy=(e.clientY-ly)/dt;lx=e.clientX;ly=e.clientY;lt=n;put()});
-const up=()=>{if(!drag)return;drag=false;if(moved<8){if(down&&down.dataset.i!==undefined)openLb(+down.dataset.i);return}const f=()=>{vx*=.95;vy*=.95;px+=vx*16;py+=vy*16;put();if(Math.abs(vx)+Math.abs(vy)>.02)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+let inertia=false, idleUntil=0;
+const up=()=>{if(!drag)return;drag=false;idleUntil=Date.now()+3500;if(moved<8){if(down&&down.dataset.i!==undefined)openLb(+down.dataset.i);return}inertia=true;const f=()=>{vx*=.95;vy*=.95;px+=vx*16;py+=vy*16;put();if(Math.abs(vx)+Math.abs(vy)>.02)raf=requestAnimationFrame(f);else{inertia=false;idleUntil=Date.now()+2500}};raf=requestAnimationFrame(f)};
 board.addEventListener('pointerup',up); board.addEventListener('pointercancel',up);
 addEventListener('resize',put); put();
+// very slow auto-drift: the board glides by itself like a slow carousel, and pauses while she touches it
+let ax=-.012, ay=-.009, lastT=0;
+const galPg=$('gallery'), calmDrift=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function drift(now){
+  requestAnimationFrame(drift);
+  const dt=Math.min(50,(now||0)-lastT); lastT=now||0;
+  if(calmDrift||drag||inertia||Date.now()<idleUntil||!galPg.classList.contains('on')||dt<=0) return;
+  const mx=Math.min(0,board.clientWidth-SW), my=Math.min(0,board.clientHeight-SH);
+  px+=ax*dt; py+=ay*dt;
+  if(px<=mx){px=mx;ax=Math.abs(ax)} if(px>=0){px=0;ax=-Math.abs(ax)}
+  if(py<=my){py=my;ay=Math.abs(ay)} if(py>=0){py=0;ay=-Math.abs(ay)}
+  put();
+})(0);
 
 // full-screen viewer for photos and videos
 const lb=$('lb'), lbm=lb.querySelector('.lbm'), lbc=lb.querySelector('.lbc'), lbi=lb.querySelector('.lbi');
@@ -597,87 +654,100 @@ $('party').addEventListener('click',()=>{
   }
 });
 
-// cover party: balloons, fireworks, confetti cannons, and confetti wherever she taps
+// night party scene + crackers (used on the countdown screen and on the cover)
 const coverPg=$('cover'), party=el('div','party');
 coverPg.prepend(party);
 const fx=el('div','fx'); coverPg.prepend(fx);
 const calmFx=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PC=['#ff5d8f','#ffb703','#4aa3d8','#7be0b0','#c08bff','#ff9a5c','#ffffff'];
 for(let i=0;i<9;i++){const b=el('i','bln');b.style.cssText=`left:${rnd(2,92)}%;--c:${PC[i%6]};--d:${rnd(10,17)}s;--dl:${-rnd(0,14)}s`;party.append(b)}
-// night party scene behind the content
-for(let i=0;i<55;i++){const d=el('i','stw'),z=rnd(1,3);d.style.cssText=`left:${rnd(0,100)}%;top:${rnd(0,70)}%;width:${z}px;height:${z}px;--d:${rnd(1.5,4)}s;animation-delay:${-rnd(0,4)}s`;party.append(d)}
-[[18,'255,93,143',0],[50,'74,163,216',-2],[82,'255,216,77',-4]].forEach(([l,rgb,dl])=>{const b=el('i','beam');b.style.cssText=`--l:${l}%;--rgb:${rgb};--dl:${dl}s`;party.append(b)});
-party.append(el('i','smoke'));
-const lights=el('div','lights'), LC=['#ff5d8f','#ffd23f','#4aa3d8','#7be0b0','#c08bff','#ff9a5c'];
-for(let i=0;i<15;i++){const t=(i+.5)/15,b=document.createElement('i');b.style.cssText=`left:${t*100}%;top:${-16+36*Math.sqrt(1-Math.pow(1-2*t,2))-4}px;--c:${LC[i%6]};--dl:${-rnd(0,1.6)}s`;lights.append(b)}
-party.append(lights);
-party.append(el('i','city'));
-const later=(e,ms)=>setTimeout(()=>e.remove(),ms);
-function firework(){
-  const x=rnd(15,85), y=rnd(8,40), c=PC[Math.floor(rnd(0,6))];
-  for(let i=0;i<14;i++){const a=i/14*Math.PI*2, r=rnd(45,85), d=el('i','fwp');d.style.cssText=`left:${x}%;top:${y}%;--c:${c};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;fx.append(d);later(d,1200)}
+function buildNight(c){
+  for(let i=0;i<55;i++){const d=el('i','stw'),z=rnd(1,3);d.style.cssText=`left:${rnd(0,100)}%;top:${rnd(0,70)}%;width:${z}px;height:${z}px;--d:${rnd(1.5,4)}s;animation-delay:${-rnd(0,4)}s`;c.append(d)}
+  [[18,'255,93,143',0],[50,'74,163,216',-2],[82,'255,216,77',-4]].forEach(([l,rgb,dl])=>{const b=el('i','beam');b.style.cssText=`--l:${l}%;--rgb:${rgb};--dl:${dl}s`;c.append(b)});
+  c.append(el('i','smoke'));
+  const lights=el('div','lights'), LC=['#ff5d8f','#ffd23f','#4aa3d8','#7be0b0','#c08bff','#ff9a5c'];
+  for(let i=0;i<15;i++){const t=(i+.5)/15,b=document.createElement('i');b.style.cssText=`left:${t*100}%;top:${-16+36*Math.sqrt(1-Math.pow(1-2*t,2))-4}px;--c:${LC[i%6]};--dl:${-rnd(0,1.6)}s`;lights.append(b)}
+  c.append(lights);
+  c.append(el('i','city'));
 }
-function cannon(){
+buildNight(party); buildNight($('tbg'));
+const later=(e,ms)=>setTimeout(()=>e.remove(),ms);
+const tfx=$('tfx');
+const coverStage={l:fx,w:()=>coverPg.clientWidth,h:()=>coverPg.clientHeight};
+const tmrStage={l:tfx,w:()=>tfx.clientWidth,h:()=>tfx.clientHeight};
+function firework(S){
+  const x=rnd(15,85), y=rnd(8,40), c=PC[Math.floor(rnd(0,6))];
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2, r=rnd(45,85), d=el('i','fwp');d.style.cssText=`left:${x}%;top:${y}%;--c:${c};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;S.l.append(d);later(d,1200)}
+}
+function cannon(S){
   [[0,1],[100,-1]].forEach(([left,s])=>{
     for(let i=0;i<26;i++){
       const w=el('span','cfx'), p=el('i','cfy');
       w.style.cssText=`left:${left}%;bottom:8%;--dx:${s*rnd(40,190)}px`;
       p.style.cssText=`--c:${PC[i%7]};--up:${-rnd(160,420)}px;--fall:${rnd(120,380)}px`;
-      w.append(p); fx.append(w); later(w,2600);
+      w.append(p); S.l.append(w); later(w,2600);
     }
   });
 }
 // crackers: rockets that burst, two fountains (anar), a spinning chakri, and a grand finale
 const CC=['#ff2e63','#ff9f1c','#2ec4b6','#7b2ff7','#ffd23f','#00b4d8','#ff5d8f'];
-function spark(x,y,dx,dy,g,c,dur,size){
+function spark(S,x,y,dx,dy,g,c,dur,size){
   const o=el('span','sk'), i=el('i','sg');
   o.style.cssText=`left:${x}px;top:${y}px;--dx:${dx}px;--dy:${dy}px;--t:${dur}s`;
   i.style.cssText=`--c:${c};--g:${g}px;--z:${size}px`;
-  o.append(i); fx.append(o); later(o,dur*1000+100);
+  o.append(i); S.l.append(o); later(o,dur*1000+100);
 }
-function burst(x,y,col){
-  const c2=CC[Math.floor(rnd(0,CC.length))], R=coverPg.clientWidth*rnd(.2,.34), n=28;
-  for(let k=0;k<n;k++){const a=k/n*Math.PI*2+rnd(-.1,.1), r=R*(k%2?1:.6);spark(x,y,Math.cos(a)*r,Math.sin(a)*r,rnd(30,70),k%3?col:c2,rnd(1.1,1.5),5)}
-  for(let k=0;k<10;k++){const a=rnd(0,Math.PI*2), r=rnd(15,50);spark(x,y,Math.cos(a)*r,Math.sin(a)*r,20,'#fff',.7,3)}
-  const f=el('i','fl2');f.style.cssText=`left:${x}px;top:${y}px;--c:${col}`;fx.append(f);later(f,600);
-  const g=el('i','fl3');g.style.cssText=`left:${x}px;top:${y}px;--c:${col}`;fx.append(g);later(g,800);
-  for(let k=0;k<7;k++)setTimeout(()=>{const q=el('i','fl2');q.style.cssText=`left:${x+rnd(-R,R)*.8}px;top:${y+rnd(-R,R)*.8}px;--c:#fff;width:46px;height:46px;margin:-23px`;fx.append(q);later(q,500)},rnd(450,1000));
-  const b=el('span','bang');b.textContent=['BOOM!','POP!','WOW!','DHAMAKA!'][Math.floor(rnd(0,4))];b.style.cssText=`left:${x}px;top:${y}px;color:${col}`;fx.append(b);later(b,1000);
+function burst(S,x,y,col){
+  const c2=CC[Math.floor(rnd(0,CC.length))], R=S.w()*rnd(.2,.34), n=28;
+  for(let k=0;k<n;k++){const a=k/n*Math.PI*2+rnd(-.1,.1), r=R*(k%2?1:.6);spark(S,x,y,Math.cos(a)*r,Math.sin(a)*r,rnd(30,70),k%3?col:c2,rnd(1.1,1.5),5)}
+  for(let k=0;k<10;k++){const a=rnd(0,Math.PI*2), r=rnd(15,50);spark(S,x,y,Math.cos(a)*r,Math.sin(a)*r,20,'#fff',.7,3)}
+  const f=el('i','fl2');f.style.cssText=`left:${x}px;top:${y}px;--c:${col}`;S.l.append(f);later(f,600);
+  const g=el('i','fl3');g.style.cssText=`left:${x}px;top:${y}px;--c:${col}`;S.l.append(g);later(g,800);
+  for(let k=0;k<7;k++)setTimeout(()=>{const q=el('i','fl2');q.style.cssText=`left:${x+rnd(-R,R)*.8}px;top:${y+rnd(-R,R)*.8}px;--c:#fff;width:46px;height:46px;margin:-23px`;S.l.append(q);later(q,500)},rnd(450,1000));
+  const b=el('span','bang');b.textContent=['BOOM!','POP!','WOW!','DHAMAKA!'][Math.floor(rnd(0,4))];b.style.cssText=`left:${x}px;top:${y}px;color:${col}`;S.l.append(b);later(b,1000);
 }
-function rocket(tx,ty,delay){
+function rocket(S,tx,ty,delay){
   if(calmFx) return;
   setTimeout(()=>{
-    const h=coverPg.clientHeight, sx=tx+rnd(-30,30), col=CC[Math.floor(rnd(0,CC.length))];
+    const h=S.h(), sx=tx+rnd(-30,30), col=CC[Math.floor(rnd(0,CC.length))];
     const r=el('i','rkt'); r.style.cssText=`left:${sx}px;top:${h}px;--tx:${tx-sx}px;--ty:${ty-h}px`;
-    fx.append(r); setTimeout(()=>{r.remove();burst(tx,ty,col)},720);
+    S.l.append(r); setTimeout(()=>{r.remove();burst(S,tx,ty,col)},720);
   },delay||0);
 }
-function anar(xp){
+function anar(S,xp){
   if(calmFx) return;
-  const x=coverPg.clientWidth*xp, y=coverPg.clientHeight-24, base=el('i','anb'), gold=['#ffd23f','#ff9f1c','#fff3a0','#ff5d8f'];
-  base.style.cssText=`left:${x}px;top:${y}px`; fx.append(base); later(base,3300);
-  let n=0; const iv=setInterval(()=>{if(++n>44){clearInterval(iv);return}spark(x,y-8,rnd(-55,55),-rnd(150,300),rnd(120,220),gold[n%4],rnd(1,1.5),3.5)},70);
+  const x=S.w()*xp, y=S.h()-24, base=el('i','anb'), gold=['#ffd23f','#ff9f1c','#fff3a0','#ff5d8f'];
+  base.style.cssText=`left:${x}px;top:${y}px`; S.l.append(base); later(base,3300);
+  let n=0; const iv=setInterval(()=>{if(++n>44){clearInterval(iv);return}spark(S,x,y-8,rnd(-55,55),-rnd(150,300),rnd(120,220),gold[n%4],rnd(1,1.5),3.5)},70);
 }
-function chakri(xp){
+function chakri(S,xp){
   if(calmFx) return;
-  const c=el('i','chk'); c.style.cssText=`left:${coverPg.clientWidth*xp}px;top:${coverPg.clientHeight-56}px`; fx.append(c); later(c,2800);
+  const c=el('i','chk'); c.style.cssText=`left:${S.w()*xp}px;top:${S.h()-56}px`; S.l.append(c); later(c,2800);
 }
-function show(big){
-  const w=coverPg.clientWidth, h=coverPg.clientHeight;
-  if(!big){rocket(w*rnd(.2,.8),h*rnd(.12,.3),0);rocket(w*rnd(.2,.8),h*rnd(.12,.3),600);return}
-  anar(.1); anar(.9); chakri(.5);
-  [[.25,.2],[.72,.16],[.5,.3]].forEach(([a,b],i)=>rocket(w*a,h*b,500+i*500));
-  [[.18,.14],[.82,.22],[.5,.12],[.35,.32],[.65,.3]].forEach(([a,b],i)=>rocket(w*a,h*b,2800+i*260));
+function show(S,big){
+  const w=S.w(), h=S.h();
+  if(!big){rocket(S,w*rnd(.2,.8),h*rnd(.12,.3),0);rocket(S,w*rnd(.2,.8),h*rnd(.12,.3),600);return}
+  anar(S,.1); anar(S,.9); chakri(S,.5);
+  [[.25,.2],[.72,.16],[.5,.3]].forEach(([a,b],i)=>rocket(S,w*a,h*b,500+i*500));
+  [[.18,.14],[.82,.22],[.5,.12],[.35,.32],[.65,.3]].forEach(([a,b],i)=>rocket(S,w*a,h*b,2800+i*260));
 }
-setInterval(()=>{if(coverPg.classList.contains('on')&&!$('gate'))firework()},2300);
-setInterval(()=>{if(!coverPg.classList.contains('on')||$('gate')||fx.children.length>240)return;const w=coverPg.clientWidth,h=coverPg.clientHeight;rocket(w*rnd(.08,.92),h*rnd(.08,.62),0);if(Math.random()<.4)rocket(w*rnd(.08,.92),h*rnd(.08,.62),350)},950);
-if(!CONFIG.gate) setTimeout(()=>{cannon();show(true)},800);
+const stageOn=(S,vis)=>vis()&&S.l.children.length<240;
+const coverVis=()=>coverPg.classList.contains('on')&&!$('gate');
+const tmrVis=()=>{const t=$('tmr');return !!t&&!t.classList.contains('hide')};
+// cover: small fireworks and non-stop rockets
+setInterval(()=>{if(coverVis())firework(coverStage)},2300);
+setInterval(()=>{if(!stageOn(coverStage,coverVis))return;const w=coverStage.w(),h=coverStage.h();rocket(coverStage,w*rnd(.08,.92),h*rnd(.08,.62),0);if(Math.random()<.4)rocket(coverStage,w*rnd(.08,.92),h*rnd(.08,.62),350)},950);
+// countdown screen: crackers celebration the whole time
+setInterval(()=>{if(!stageOn(tmrStage,tmrVis))return;const w=tmrStage.w(),h=tmrStage.h();rocket(tmrStage,w*rnd(.08,.92),h*rnd(.1,.6),0);if(Math.random()<.5)rocket(tmrStage,w*rnd(.08,.92),h*rnd(.1,.6),350)},950);
+setInterval(()=>{if(tmrVis())cannon(tmrStage)},10000);
+if(CONFIG.gate) setTimeout(()=>{cannon(tmrStage);show(tmrStage,true)},700);
+else setTimeout(()=>{cannon(coverStage);show(coverStage,true)},800);
 let tx0=0, ty0=0;
 coverPg.addEventListener('pointerdown',e=>{tx0=e.clientX;ty0=e.clientY});
 coverPg.addEventListener('pointerup',e=>{
   if(Math.hypot(e.clientX-tx0,e.clientY-ty0)>8||(e.target.closest&&e.target.closest('button'))) return;
-  const r=coverPg.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, em=['🎉','✨','💖','🎊','🌸','⭐'];
-  rocket(x,y,0);
+  const r=coverPg.getBoundingClientRect();
+  rocket(coverStage,e.clientX-r.left,e.clientY-r.top,0);
 });
 
 // the camera on the first screen plays a short video on loop (the photo stays as a fallback)
@@ -687,11 +757,14 @@ coverPg.addEventListener('pointerup',e=>{
   const v=el('video'); let k=0;
   v.muted=true; v.defaultMuted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.preload='auto'; v.style.opacity=0;
   ['muted','playsinline','webkit-playsinline','loop','autoplay'].forEach(a=>v.setAttribute(a,''));
+  v.controls=false; v.removeAttribute('controls'); v.setAttribute('controlslist','nodownload nofullscreen noremoteplayback'); v.setAttribute('disablepictureinpicture',''); v.disableRemotePlayback=true;
   v.onerror=()=>{if(++k<srcs.length){v.src=srcs[k]}else{v.remove();win.classList.add('vmiss')}};
   ['loadeddata','canplay','playing'].forEach(t=>v.addEventListener(t,()=>{v.style.opacity=1;if(v.paused&&v.play)v.play().catch(()=>{})}));
   const kick=()=>{if(v.paused&&v.play)v.play().catch(()=>{})};
   ['pointerup','click','touchend'].forEach(t=>addEventListener(t,kick,true));
   v.src=srcs[0]; win.append(v); if(v.load)v.load();
+  v.addEventListener('pause',()=>{setTimeout(()=>{if(v.paused&&!document.hidden&&v.play)v.play().catch(()=>{})},150)});
+  setInterval(()=>{if(v.paused&&v.isConnected&&!document.hidden&&v.play)v.play().catch(()=>{})},1500);
 })();
 
 // the letter writes itself word by word (tap the paper to show it all at once)
@@ -712,21 +785,37 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
     L.split(/\s+/).filter(Boolean).forEach(w=>{const sp=el('span','w');sp.textContent=w;sp.style.setProperty('--t',t.toFixed(2)+'s');t+=CONFIG.introWordSec||.4;ln.append(sp);ln.append(document.createTextNode(' '))});
     msg.append(ln); t+=1;
   });
-  const done=setTimeout(()=>ask.classList.add('ready'),(t+1.2+(CONFIG.introHoldSec||3.5))*1000);
-  msg.addEventListener('click',()=>{clearTimeout(done);msg.querySelectorAll('.w').forEach(w=>{w.style.animation='none';w.style.opacity=1;w.style.filter='none';w.style.transform='none'});setTimeout(()=>ask.classList.add('ready'),900)});
+  let done=null;
+  window.startIntro=()=>{if(done===null)done=setTimeout(()=>ask.classList.add('ready'),(t+1.2+(CONFIG.introHoldSec||3.5))*1000)};
+  msg.addEventListener('click',()=>{clearTimeout(done);done=-1;msg.querySelectorAll('.w').forEach(w=>{w.style.animation='none';w.style.opacity=1;w.style.filter='none';w.style.transform='none'});setTimeout(()=>ask.classList.add('ready'),900)});
 })();
 
-// the gate: surprise question, then the heart password
+// the gate: countdown, then the heart password, then the camera message and the surprise question
 (function(){
   const gate=$('gate');
   if(!CONFIG.gate){gate.remove();return}
-  const ask=$('ask'), nope=$('nope'), pw=$('pw'); let no=0;
-  const show=s=>[ask,nope,pw].forEach(x=>x.classList.toggle('hide',x!==s));
-  $('yes').onclick=()=>show(pw);
-  $('no').onclick=()=>{no++;show(nope)};
-  $('back').onclick=()=>{show(ask);$('yes').style.setProperty('--s',Math.min(1.5,1+no*.14));$('no').style.setProperty('--s',Math.max(.6,1-no*.1))};
+  const tmr=$('tmr'), ask=$('ask'), nope=$('nope'), pw=$('pw'); let no=0;
+  const scrTo=s=>[tmr,ask,nope,pw].forEach(x=>x.classList.toggle('hide',x!==s));
+  // live countdown to her birthday
+  const target=new Date(CONFIG.birthday||'2026-12-16T00:00:00').getTime();
+  const label=new Date(target).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const p2=n=>String(n).padStart(2,'0'), tsc=$('tsc'); let lastS=-1, wasOver=null;
+  function tickClock(){
+    let d=Math.max(0,target-Date.now());
+    const days=Math.floor(d/864e5); d-=days*864e5; const h=Math.floor(d/36e5); d-=h*36e5; const m=Math.floor(d/6e4); d-=m*6e4; const sc=Math.floor(d/1e3);
+    $('td').textContent=p2(days); $('th').textContent=p2(h); $('tm').textContent=p2(m); $('ts').textContent=p2(sc);
+    if(sc!==lastS){lastS=sc;tsc.classList.remove('tick');void tsc.offsetWidth;tsc.classList.add('tick')}
+    const over=target-Date.now()<=0;
+    if(over!==wasOver){wasOver=over;$('tttl').textContent=over?'Happy Birthday!':'Time for your birthday!';$('tsub').textContent=over?'Today is the day 🎉':'until '+label}
+  }
+  tickClock(); setInterval(tickClock,250);
+  $('openit').onclick=()=>scrTo(pw);
+  $('yes').onclick=()=>finish();
+  $('no').onclick=()=>{no++;scrTo(nope)};
+  $('back').onclick=()=>{scrTo(ask);$('yes').style.setProperty('--s',Math.min(1.5,1+no*.14));$('no').style.setProperty('--s',Math.max(.6,1-no*.1))};
   const fe=['🌸','💖','🎀','✨','🌻','🦋','💌','🧸'];
   for(let i=0;i<14;i++){const f=el('span','fl');f.textContent=fe[i%fe.length];f.style.cssText=`left:${rnd(0,95)}%;font-size:${rnd(1.2,2.4)}rem;animation-duration:${rnd(9,17)}s;animation-delay:${-rnd(0,15)}s;opacity:.75`;gate.prepend(f)}
+  // heart password
   const pad=$('pad'), pcs=$('pcs'), lab=$('plabel'), L0=lab.textContent, CODE=String(CONFIG.passcode), KEYS=['1','2','3','4','5','6','7','8','9','','0','⌫'];
   for(let i=0;i<CODE.length;i++) pcs.appendChild(document.createElement('i'));
   const slots=[...pcs.children];
@@ -756,8 +845,14 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
     navigator.vibrate&&navigator.vibrate(40);
     const em=['✨','💖','🌻','🌸','🎀','🌼','🦋'];
     for(let i=0;i<44;i++){const p=el('i','pt');p.textContent=em[i%em.length];const a=rnd(0,Math.PI*2),r=rnd(90,200);p.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;--r:${rnd(0,360)}deg;animation-delay:${rnd(0,.25)}s`;pw.appendChild(p)}
-    setTimeout(()=>{gate.classList.add('leave');const c=$('cover');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');cannon();firework();show(true)},1300);
-    setTimeout(()=>gate.remove(),2400);
+    setTimeout(()=>{scrTo(ask);if(window.startIntro)startIntro()},1300);
+  }
+  // YES: the gate lifts and the Happy Birthday page begins with the crackers
+  function finish(){
+    gate.classList.add('leave');
+    const c=$('cover');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');
+    cannon(coverStage);firework(coverStage);show(coverStage,true);
+    setTimeout(()=>gate.remove(),1100);
   }
 })();
 </script>
