@@ -274,21 +274,21 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .fl3{position:absolute;width:360px;height:360px;margin:-180px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 62%);opacity:0;mix-blend-mode:screen;animation:fl3 .7s ease-out forwards}
 @keyframes fl3{0%{opacity:.45;transform:scale(.3)}100%{opacity:0;transform:scale(1.2)}}
 /* intro message on the first screen: words appear slowly, the card stays, then the question fades in below it */
-#ask{gap:.7rem}
+#ask{gap:.55rem;padding-top:calc(env(safe-area-inset-top,0px) + .6rem);padding-bottom:calc(env(safe-area-inset-bottom,0px) + .8rem)}
 #ask .cam{width:min(66vw,250px);padding:.6rem}
 .swap{display:flex;flex-direction:column;align-items:center;gap:.7rem;width:min(92vw,360px)}
-.msg{width:100%;background:rgba(255,255,255,.92);border:3px dashed var(--pink);border-radius:16px;padding:.6rem .8rem;font:400 1.35rem/1.3 'Patrick Hand','Caveat',cursive;color:var(--ink);text-align:center;box-shadow:0 6px 16px rgba(120,30,70,.2)}
+.msg{width:100%;background:rgba(255,255,255,.92);border:3px dashed var(--pink);border-radius:16px;padding:.55rem .8rem;font:400 1.1rem/1.3 'Patrick Hand','Caveat',cursive;color:var(--ink);text-align:center;box-shadow:0 6px 16px rgba(120,30,70,.2)}
 .msg .ln{display:block;margin-bottom:.35rem}
-.msg .ln:first-child{font:700 1.9rem/1.1 'Caveat',cursive;color:var(--hot)}
+.msg .ln:first-child{font:700 1.6rem/1.1 'Caveat',cursive;color:var(--hot)}
 .msg .w{display:inline-block;opacity:0;animation:wslow 1.2s ease-out forwards;animation-delay:var(--t)}
 @keyframes wslow{from{opacity:0;transform:translateY(10px) scale(.95);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 .qblock{opacity:0;pointer-events:none;transition:opacity 1.3s;display:flex;flex-direction:column;align-items:center;gap:.55rem}
 #ask.ready .qblock{opacity:1;pointer-events:auto}
-.qblock .q{font-size:clamp(1.9rem,10vw,2.7rem);-webkit-text-stroke:6px #fff}
-.qblock .btn{font-size:1.25rem;padding:.4rem 1.5rem}
-.qblock .vol{font-size:1.3rem}
+.qblock .q{font-size:clamp(1.6rem,8.5vw,2.2rem);-webkit-text-stroke:5px #fff}
+.qblock .btn{font-size:1.1rem;padding:.35rem 1.4rem}
+.qblock .vol{font-size:1.15rem}
 #tmr .cam{width:min(58vw,230px);padding:.5rem;margin-top:1rem}
-@media (max-height:640px){.msg{font-size:1.15rem}.msg .ln:first-child{font-size:1.6rem}.qblock .q{font-size:1.7rem}#tmr .cam{width:min(46vw,170px)}.cu b{font-size:2.6rem}}
+@media (max-height:640px){.msg{font-size:1.02rem}.msg .ln:first-child{font-size:1.4rem}.qblock .q{font-size:1.5rem}.cardpl{width:min(44vw,170px)}#tmr .cam{width:min(46vw,170px)}.cu b{font-size:2.6rem}}
 /* camera video: never show phone play/pause buttons, always keep playing */
 .cam .win video{pointer-events:none}
 .win video::-webkit-media-controls{display:none!important}
@@ -413,6 +413,43 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .sheet .dec{position:absolute;pointer-events:none}
 .hrow2{display:flex;gap:.6rem;align-items:center}
 .btn.mini{font-size:1rem;padding:.3rem 1rem}
+/* second screen: photo drops in, then the card, then the question */
+.cardpl{width:min(56vw,215px);animation:cardin .9s cubic-bezier(.2,1.3,.4,1) backwards,pbob 5s ease-in-out 1s infinite}
+.cardpl .im{aspect-ratio:1}
+@keyframes cardin{from{transform:translateY(-70px) rotate(-14deg) scale(.6);opacity:0}}
+#ask .msg{animation:fadeup 1s 1.1s backwards}
+/* gallery as a little movie: one photo at a time, slow zoom, soft crossfades (tap right = next, tap left = back, hold = pause) */
+.pg.mov{padding:0;overflow:hidden;background:#12081f}
+.pg.mov>*{margin:0;max-width:none;width:auto}
+.mvdeck{position:absolute;inset:0;overflow:hidden}
+.mv{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none;overflow:hidden}
+.mv.cur{opacity:1}
+.mv .bgb{position:absolute;left:-6%;top:-6%;width:112%;height:112%;object-fit:cover;filter:blur(20px) brightness(.75)}
+.mv .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mv.cur .fg.k0{animation:kb0 var(--dur,7s) ease-out forwards}
+.mv.cur .fg.k1{animation:kb1 var(--dur,7s) ease-out forwards}
+.mv.cur .fg.k2{animation:kb2 var(--dur,7s) ease-out forwards}
+.mv.cur .fg.k3{animation:kb3 var(--dur,7s) ease-out forwards}
+@keyframes kb0{from{transform:scale(1)}to{transform:scale(1.13)}}
+@keyframes kb1{from{transform:scale(1.13)}to{transform:scale(1)}}
+@keyframes kb2{from{transform:scale(1.1) translate(3%,2%)}to{transform:scale(1.1) translate(-3%,-2%)}}
+@keyframes kb3{from{transform:scale(1.1) translate(-3%,2%)}to{transform:scale(1.1) translate(3%,-2%)}}
+.pg.mov.hold .mv.cur .fg{animation-play-state:paused}
+.mvshade{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .6s;background:linear-gradient(rgba(0,0,0,.45),transparent 22%,transparent 60%,rgba(0,0,0,.7)),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
+.pg.mov.card .mvshade{opacity:0}
+.mcap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10.2rem);text-align:center;font:700 2rem/1.1 'Caveat',cursive;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);padding:0 1rem;z-index:3}
+.mv.cur .mcap{animation:capin .9s ease-out .6s backwards}
+@keyframes capin{from{opacity:0;transform:translateY(16px)}}
+.mv.title,.mv.end{background:repeating-linear-gradient(90deg,#fff 0 24px,#ffdbe6 24px 48px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:3rem 1.2rem 10rem}
+.mv.end.cur{pointer-events:auto}
+.mv.miss::after{content:"❤";position:absolute;inset:0;display:grid;place-items:center;font-size:5rem;color:rgba(255,127,176,.7)}
+body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Special Elite',monospace;color:#fff;text-align:center;padding:1rem;word-break:break-all}
+.mv.miss .fg,.mv.miss .bgb{display:none}
+.mv .hb{bottom:calc(env(safe-area-inset-bottom,0px) + 15rem);z-index:3;animation:none}
+.mv.cur .hb{animation:hbpop 4.2s ease-in-out .8s infinite}
+.pg.mov.fin .szone{pointer-events:none}
+.pg.mov .shint{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.pg.mov>.mvnx{position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom,0px) + 5.4rem);width:auto;z-index:4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.msg .w{opacity:1!important}}
 </style>
 </head>
@@ -440,6 +477,7 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
     <button class="btn tbtn" id="openit" type="button">OPEN IT NOW</button>
   </div>
   <div class="scr hide" id="ask">
+    <figure class="pl cardpl" style="--r:-3deg"><div class="im" data-photo="card"></div></figure>
     <div class="swap">
       <div class="msg" id="msg"></div>
       <div class="qblock">
@@ -502,15 +540,16 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
   </article>
 </section>
 
-<section class="pg gal" id="gallery">
-  <div class="board" id="board">
-    <div class="sheet" id="sheet">
-      <h2 class="ttl">MY FAVOURITE<br>PERSON</h2>
-    </div>
-  </div>
+<section class="pg mov" id="gallery">
+  <div class="mvdeck" id="mvdeck"></div>
+  <div class="mvshade"></div>
   <div class="gpet" id="gpet"></div>
+  <div class="sbar" id="mvbar"></div>
+  <button class="szone l" id="mvprev" type="button" aria-label="Previous photo"></button>
+  <button class="szone r" id="mvnext" type="button" aria-label="Next photo"></button>
   <button class="gback" type="button" aria-label="Previous page">‹</button>
-  <div class="hud"><p class="ghint hand" id="ghint">drag the photos around ✋ tap one to open</p><div class="hrow2"><button class="btn mini" id="gshuf" type="button">🔀 Shuffle</button><button class="nxt" type="button">Next &gt;&gt;</button></div></div>
+  <p class="shint hand" id="mvhint"></p>
+  <button class="nxt mvnx" type="button">Next &gt;&gt;</button>
 </section>
 
 <section class="pg sna" id="sunna">
@@ -530,13 +569,6 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
   <div class="meter"><b><span>Wanting you here</span><span>∞</span></b><div class="track"><i style="--v:100%"></i></div></div>
 </section>
 
-<section class="pg letters" id="letters">
-  <h2 class="h2s" style="margin-bottom:1rem">Open when…</h2>
-  <details class="env2"><summary class="hand">Open when you’re sad</summary><div class="paper2 hand">Write what you’d say if you were sitting next to her.</div></details>
-  <details class="env2"><summary class="hand">Open when you doubt yourself</summary><div class="paper2 hand">Write what you see in her that she can’t see.</div></details>
-  <details class="env2"><summary class="hand">Open when you miss me</summary><div class="paper2 hand">Write something small and warm to hold on to.</div></details>
-  <details class="env2"><summary class="hand">Open on your birthday</summary><div class="paper2 hand">Write your birthday wish for her.</div></details>
-</section>
 
 <section class="pg end" id="end">
   <div class="cut" data-cut="I LOVE YOU" style="--fs:2.2rem"></div>
@@ -563,6 +595,7 @@ const CONFIG = {
   photos: {                  // single photos (the page also tries .jpg/.jpeg and the photos/ folder by itself)
     cover:  ["1.png","photos/1.png"],       // first page and the camera on the surprise screen
     lock:   ["2.jpeg","photos/2.jpeg"],     // the heart on the lock / password screen
+    card:   ["cardphoto.png","photos/cardphoto.png"],     // the photo on the screen before the surprise question
     letter: ["2.jpeg","photos/2.jpeg","car.jpeg","photos/car.jpeg"]  // page 2: the square photo in the letter (uses 2.jpeg, or car.jpeg if there is no 2.jpeg)
   },
   voiceFolder: "voice/",     // voice notes: voice/<page>.mp3 or .m4a  (cover, letter, anger, numbers, letters, end)
@@ -609,6 +642,7 @@ const CONFIG = {
   ],
   sunLock: true,             // true = she cannot leave the 24-things page until the last card (so no message is missed)
   sunLockMaxSec: 900,        // safety: the lock lifts by itself after this many seconds
+  movieSec: 5.5,             // seconds each photo stays on screen in the gallery movie
   heroIndex: 0,              // the photo with "Happy Birthday" popping on it (0 = the first photo)
   heartPhotos: [3,6],        // photos shown inside a heart shape
   media: [                   // her 10 photos for the collage board (portrait works best). Photos or videos.
@@ -650,18 +684,27 @@ function duck(on){
   if(on){if(!bgm.paused){bgm.pause();resumeAfter=true;setMus()}}
   else if(resumeAfter&&!bgmOff){resumeAfter=false;bgm.play().then(setMus).catch(()=>{})}
 }
-const mHint=on=>{const m=$('mtap');if(m)m.classList.toggle('show',on)};
-function tryAuto(){bgm.play().then(()=>{setMus();mHint(false)}).catch(()=>{mHint(true);bgm.muted=true;bgm.play().then(setMus).catch(()=>{})})}
+const mHint=on=>{const m=$('mtap');if(m){m.textContent='🎵 tap anywhere for the music';m.classList.toggle('show',on)}};
+const mNote=t=>{if(CONFIG.editMode){const m=$('mtap');if(m){m.textContent='⚠ '+t;m.classList.add('show')}}};   // only visible to you while editMode is true
+let songs=[], songK=0, lastAdv=0;
+function nextSong(why){
+  const n=Date.now(); if(n-lastAdv<150) return; lastAdv=n;
+  if(++songK<songs.length){bgm.src=songs[songK];if(bgm.load)bgm.load();tryAuto()} else mNote(why||"song can't play");
+}
+bgm.addEventListener('error',()=>nextSong("song can't play: save it as an MP3 named song.mp3"));
+function tryAuto(){bgm.play().then(()=>{setMus();mHint(false)}).catch(e=>{
+  if(e&&e.name==='NotSupportedError'){nextSong("song can't play: save it as an MP3 named song.mp3");return}
+  mHint(true);bgm.muted=true;bgm.play().then(setMus).catch(()=>{})
+})}
 const GEST=['pointerup','click','keydown','touchend'];
 const gest=()=>{if(bgmOff||!bgmReady)return;bgm.muted=false;(bgm.paused?bgm.play():Promise.resolve()).then(()=>{setMus();mHint(false);GEST.forEach(t=>removeEventListener(t,gest,true))}).catch(()=>{})};
 GEST.forEach(t=>addEventListener(t,gest,true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!bgm.paused){bgm.pause();hiddenPause=true}}else if(hiddenPause&&!bgmOff){hiddenPause=false;bgm.play().catch(()=>{})}});
 (async()=>{
-  for(const src of withCase(CONFIG.music||[])){
-    let ok=false;
-    try{ok=(await fetch(src,{method:'HEAD'})).ok}catch(e){ok=location.protocol==='file:'}
-    if(ok){bgm.src=src;bgmReady=true;const v=$('vol');if(v)v.classList.remove('off');setMus();tryAuto();return}
-  }
+  const res=await Promise.all(withCase(CONFIG.music||[]).map(async src=>{try{return (await fetch(src,{method:'HEAD'})).ok?src:null}catch(e){return location.protocol==='file:'?src:null}}));
+  songs=res.filter(Boolean);
+  if(!songs.length){mNote('song file not found: name it song.mp3');return}
+  bgm.src=songs[0]; bgmReady=true; const v=$('vol'); if(v)v.classList.remove('off'); setMus(); tryAuto();
 })();
 
 // cut-out letters, her name, single photos
@@ -671,60 +714,68 @@ document.querySelectorAll('[data-cut]').forEach(h=>{[...h.dataset.cut].forEach((
 document.title='Happiest Birthday '+CONFIG.name;
 document.querySelectorAll('[data-photo]').forEach(b=>loadImg(b,CONFIG.photos[b.dataset.photo]));
 
-// page 3: a photo wall. When she arrives, the polaroids drop onto the board and "develop". She can drag them anywhere, tap one to open it, or shuffle them. One photo has "Happy Birthday" popping on it.
-const board=$('board'), sheet=$('sheet'), TP=['rgba(255,222,120,.85)','rgba(255,160,200,.8)','rgba(150,220,255,.8)','rgba(190,240,190,.85)'];
-const pols=[], hero=CONFIG.heroIndex==null?0:CONFIG.heroIndex, hearts=CONFIG.heartPhotos||[3,6];
-const cutRow=t=>{const r=el('div','cut');[...t].forEach((c,i)=>{const b=el('b');b.textContent=c;b.style.cssText=`--c:${CP[i%6]};--r:${(i*7)%9-4}deg;--t:${i%3===1?'#5a1a3a':'#fff'}`;r.append(b)});return r};
-let zTop=10;
-CONFIG.media.slice(0,12).forEach((m,i)=>{
-  const isHero=i===hero, isHeart=hearts.indexOf(i)>=0;
-  const p=el('figure','pl pre'+(isHeart?' hrtp':'')), im=el('div','im'), cp=el('figcaption','cp hand');
-  p.dataset.i=i; cp.textContent=m.caption||''; p.style.setProperty('--tp',TP[i%4]);
-  p.append(im,cp);
-  if(isHero){const hb=el('div','hb');hb.append(cutRow('HAPPY'),cutRow('BIRTHDAY'));p.append(hb)}
-  sheet.append(p); pols.push({e:p,hero:isHero,heart:isHeart});
-  if(isVid(m)){const v=el('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=m.src+'#t=0.1';v.onerror=()=>im.classList.add('miss');im.append(v);const pb=el('span','pb');pb.textContent='▶';im.append(pb)}
-  else loadImg(im,m.src,ok=>m.ok=ok);
-  let sx=0,sy=0,ox=0,oy=0,moved=0,isDown=false;
-  p.addEventListener('pointerdown',e=>{isDown=true;sx=e.clientX;sy=e.clientY;ox=parseFloat(p.style.left)||0;oy=parseFloat(p.style.top)||0;moved=0;p.style.zIndex=++zTop;p.classList.add('drag');p.setPointerCapture(e.pointerId);$('ghint').classList.add('off')});
-  p.addEventListener('pointermove',e=>{if(!isDown)return;const dx=e.clientX-sx,dy=e.clientY-sy;moved=Math.max(moved,Math.abs(dx),Math.abs(dy));const W=board.clientWidth||390,H=board.clientHeight||667;p.style.left=Math.max(-40,Math.min(W-60,ox+dx))+'px';p.style.top=Math.max(20,Math.min(H-150,oy+dy))+'px'});
-  const end=ok=>{if(!isDown)return;isDown=false;p.classList.remove('drag');if(ok&&moved<8)openLb(i)};
-  p.addEventListener('pointerup',()=>end(true)); p.addEventListener('pointercancel',()=>end(false));
-});
-// decorations (tags and stickers sit behind the photos)
-const decs=[];
-[['tag','closest to my heart',-3],['tag','you are my sunshine ☀️',3],['tag','making memories with you is my favourite thing to do',-2]].forEach(([k,t,r])=>{const e=el('div','tag dec');e.textContent=t;e.style.setProperty('--r',r+'deg');sheet.append(e);decs.push({e,k})});
-[['🎈',.82,.12],['🌸',.04,.5],['🦋',.88,.5],['🎀',.05,.86],['🌻',.84,.86],['✨',.5,.07]].forEach(([t,fx0,fy0])=>{const e=el('span','stk dec');e.textContent=t;e.style.setProperty('--s','3rem');sheet.append(e);decs.push({e,k:'stk',fx0,fy0})});
-function layout(){
-  const W=board.clientWidth||390, H=board.clientHeight||667, n=pols.length;
-  const pw=Math.max(88,Math.min(112,(W-30)/3)), top=Math.min(112,H*.17), usable=H-175, rows=Math.max(2,Math.ceil(n/3));
-  const rowStep=Math.max(70,(usable-top-pw*1.5)/(rows-1));
-  const free=[]; for(let r=0;r<rows;r++)for(let c=0;c<3;c++)free.push([r,c]);
-  const slots=free.slice(0,n), heroSlot=slots.length>4?slots.splice(4,1)[0]:slots.pop();
-  pols.forEach((o,k)=>{
-    const sl=o.hero?heroSlot:slots.shift()||[3,1], w=o.hero?pw*1.32:o.heart?pw*1.06:pw, adj=o.hero?(w-pw)/2:0;
-    o.e.style.width=w+'px';
-    o.e.style.left=(8+sl[1]*((W-16-pw)/2)+(sl[0]%2?10:-4)+rnd(-6,6)-adj)+'px';
-    o.e.style.top=(top+sl[0]*rowStep+rnd(-8,8)-adj)+'px';
-    o.e.style.setProperty('--rn',rnd(-8,8).toFixed(1)); o.e.style.setProperty('--bd',(-rnd(0,5)).toFixed(1)+'s');
-    if(!o.e.style.zIndex)o.e.style.zIndex=o.hero?9:2;
+// page 3: the photos as a little movie. One photo at a time with a slow zoom and soft crossfades. Tap right = next, tap left = back, hold = pause. One photo has "Happy Birthday" popping on it.
+(function(){
+  const pg=$('gallery'), deck=$('mvdeck'), bar=$('mvbar'), hint=$('mvhint');
+  const media=CONFIG.media.slice(0,30), N=media.length, hero=CONFIG.heroIndex==null?0:CONFIG.heroIndex, SEC=(CONFIG.movieSec||5.5)*1000;
+  const cutM=(t,fs)=>{const r=el('div','cut');r.style.setProperty('--fs',fs);[...t].forEach((c,i)=>{if(c===' '){r.append(el('i'));return}const b=el('b');b.textContent=c;b.style.cssText=`--c:${CP[i%6]};--r:${(i*7)%9-4}deg;--t:${i%3===1?'#5a1a3a':'#fff'}`;r.append(b)});return r};
+  const mk=cls=>{const e=el('div','mv '+cls);deck.append(e);return e};
+  const slides=[];
+  { const e=mk('title'); ['MY FAVOURITE','PERSON'].forEach((t,k)=>e.append(cutM(t,k?'2.5rem':'1.9rem')));
+    const st=el('div','sstk');st.textContent='🎞️';e.append(st);
+    const sub=el('p','sub2');sub.textContent='a little movie of you ♥';e.append(sub); slides.push({e,dur:3800}); }
+  media.forEach((m,i)=>{
+    const e=mk(''), v=isVid(m); let vid=null;
+    e.dataset.src=m.src;
+    if(v){
+      vid=el('video','fg');vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';vid.src=m.src;vid.onerror=()=>e.classList.add('miss');e.append(vid);
+    }else{
+      const bg=el('img','bgb'), fg=el('img','fg k'+(i%4)), cs=cands(m.src); let k=0;
+      bg.alt='';fg.alt='';
+      fg.onerror=()=>{if(++k<cs.length)fg.src=cs[k];else e.classList.add('miss')};
+      fg.onload=()=>{m.ok=cs[k];bg.src=cs[k]};
+      fg.src=cs[0]; e.append(bg,fg);
+    }
+    const cp=el('p','mcap');cp.textContent=m.caption||'';e.append(cp);
+    if(i===hero){const hb=el('div','hb');hb.append(cutM('HAPPY','1.5rem'),cutM('BIRTHDAY','1.5rem'));e.append(hb)}
+    slides.push({e,dur:v?8000:(i===hero?SEC+1500:SEC),vid});
   });
-  let ti=0;
-  decs.forEach(d=>{
-    if(d.k==='stk'){d.e.style.left=(d.fx0*W)+'px';d.e.style.top=(d.fy0*H)+'px'}
-    else{const y=top+(rows-1)*rowStep+pw*.45+ti*22, x=ti===2?W*.28:(ti?W*.5:W*.04);d.e.style.left=x+'px';d.e.style.top=(ti===2?top+rowStep*1.5:y)+'px';ti++}
+  { const e=mk('end'); e.append(cutM('THE END','2.6rem'));
+    const st=el('div','sstk');st.textContent='🎂';e.append(st);
+    const sub=el('p','sub2');sub.textContent='Happy Birthday, Vanshika ♥';e.append(sub);
+    const rb=el('button','btn');rb.type='button';rb.textContent='↺ watch again';rb.onclick=()=>show(0);e.append(rb); slides.push({e,dur:0}); }
+  slides.forEach(()=>bar.append(document.createElement('i')));
+  const segs=[...bar.children], last=slides.length-1;
+  let idx=0, timer=null, paused=false, t0=0, left=0;
+  function show(i){
+    idx=Math.max(0,Math.min(last,i));
+    slides.forEach((s,k)=>{const on=k===idx;s.e.classList.toggle('cur',on);if(s.vid){if(on){s.vid.currentTime=0;if(s.vid.play)s.vid.play().catch(()=>{})}else if(s.vid.pause)s.vid.pause()}});
+    slides[idx].e.style.setProperty('--dur',(slides[idx].dur/1000+1.5)+'s');
+    pg.classList.toggle('card',idx===0||idx===last); pg.classList.toggle('fin',idx===last);
+    segs.forEach((sg,k)=>{sg.classList.toggle('done',k<idx);sg.classList.toggle('cur',k===idx);sg.style.setProperty('--dur',(slides[k].dur/1000)+'s')});
+    hint.textContent=(idx>0&&idx<3)?'tap to move ›   hold to pause':'';
+    schedule();
+  }
+  function schedule(ms){
+    clearTimeout(timer); const d=slides[idx].dur; if(paused||!d) return;
+    left=ms==null?d:ms; t0=Date.now();
+    timer=setTimeout(()=>{if(pg.classList.contains('on'))show(idx+1);else schedule(800)},left);
+  }
+  [['mvprev',-1],['mvnext',1]].forEach(([id,d0])=>{
+    const z=$(id); let hold=0, holding=false;
+    const resume=()=>{holding=false;paused=false;bar.classList.remove('paused');pg.classList.remove('hold');schedule(Math.max(600,left))};
+    z.addEventListener('pointerdown',()=>{holding=false;hold=setTimeout(()=>{holding=true;paused=true;bar.classList.add('paused');pg.classList.add('hold');left-=Date.now()-t0;clearTimeout(timer)},320)});
+    z.addEventListener('pointerup',()=>{clearTimeout(hold);if(holding){resume();return}const dir=(idx===0&&d0<0)?1:d0;show(idx+dir)});
+    z.addEventListener('pointercancel',()=>{clearTimeout(hold);if(holding)resume()});
   });
-}
-layout(); addEventListener('resize',layout);
-$('gshuf').onclick=()=>{sheet.classList.add('moving');layout();setTimeout(()=>sheet.classList.remove('moving'),900)};
-let landed=false;
-function land(){if(landed)return;landed=true;pols.forEach((o,k)=>{o.e.style.setProperty('--ld',(k*.38).toFixed(2)+'s');o.e.classList.remove('pre');o.e.classList.add('land')})}
-setInterval(()=>{if($('gallery').classList.contains('on'))land()},400);
-// floating doodles and soft petals
-const DD=['🎈','🌸','✨','🦋','💖','⭐','🎀','🌷','🎉','🌼'];
-for(let i=0;i<14;i++){const d=el('span','dc');d.textContent=DD[i%DD.length];d.style.cssText=`left:${rnd(0,92)}%;top:${rnd(8,88)}%;font-size:${rnd(1.8,3.2)}rem;animation-delay:${-rnd(0,6)}s;z-index:0`;sheet.prepend(d)}
-const gpet=$('gpet'), GP=['#ff8fab','#ffc2d1','#ffffff','#ffd23f','#ff5d8f'];
-for(let i=0;i<14;i++){const q=el('i','gp'),w=rnd(9,16);q.style.cssText=`left:${rnd(0,100)}%;width:${w}px;height:${w*1.35}px;background:${GP[i%5]};animation-duration:${rnd(9,16)}s;animation-delay:${-rnd(0,14)}s`;gpet.append(q)}
+  // restart the movie from the title each time she arrives; pause when she leaves
+  let was=false;
+  setInterval(()=>{const on=pg.classList.contains('on');if(on&&!was){was=true;show(0)}else if(!on&&was){was=false;clearTimeout(timer);slides.forEach(s=>{if(s.vid&&s.vid.pause)s.vid.pause()})}},400);
+  show(0);
+  // soft petals falling over the movie
+  const gpet=$('gpet'), GP=['#ff8fab','#ffc2d1','#ffffff','#ffd23f','#ff5d8f'];
+  for(let i=0;i<12;i++){const q=el('i','gp'),w=rnd(9,16);q.style.cssText=`left:${rnd(0,100)}%;width:${w}px;height:${w*1.35}px;background:${GP[i%5]};animation-duration:${rnd(9,16)}s;animation-delay:${-rnd(0,14)}s`;gpet.append(q)}
+})();
 
 // full-screen viewer for photos and videos
 const lb=$('lb'), lbm=lb.querySelector('.lbm'), lbc=lb.querySelector('.lbc'), lbi=lb.querySelector('.lbi');
@@ -936,7 +987,7 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
 // intro message: words appear slowly while the camera video plays, then the question fades in (tap the message to skip)
 (function(){
   const msg=$('msg'), ask=$('ask'); if(!msg||!ask) return;
-  const lines=CONFIG.intro||[]; let t=.8;
+  const lines=CONFIG.intro||[]; let t=2.2;   // words start after the photo has dropped in and the card has appeared
   if(!lines.length){ask.classList.add('ready');return}
   lines.forEach(L=>{
     const ln=el('span','ln');
