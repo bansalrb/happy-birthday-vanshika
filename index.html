@@ -128,13 +128,6 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .face small{font:700 1.2rem 'Caveat',cursive;opacity:.85}
 .front{background:#fff7d6;transform:rotate(-1deg);clip-path:polygon(0 6%,10% 0,28% 5%,50% 0,72% 5%,90% 0,100% 6%,98% 94%,78% 100%,50% 95%,24% 100%,6% 95%,0 100%)}
 .back{background:var(--pink);color:#fff;transform:rotateY(180deg)}
-/* 5 numbers */
-.numbers{background:#fff7d6}
-.meter{margin-bottom:1.1rem}
-.meter b{display:flex;justify-content:space-between;font-weight:400}
-.track{height:16px;background:#fff;border:2px solid var(--pink);border-radius:9px;overflow:hidden}
-.track i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--pink) 0 10px,#ff9cc4 10px 20px)}
-.numbers.on .track i{width:var(--v);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
 /* 6 open when */
 .letters{background:#ffe9f1}
 .env2{margin-bottom:.8rem}
@@ -359,49 +352,6 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .mpw input{width:100%;padding:.55rem .8rem;border:3px solid var(--pink);border-radius:999px;font:700 1.15rem 'Fredoka',sans-serif;text-align:center;letter-spacing:.18em;color:var(--ink);outline:none;background:#fff8fb}
 .mmsg{min-height:1.4rem;color:var(--deep)}
 .mbox.bad{animation:shk .5s}
-/* Vanshika Sun na Yaar: 24 animated cards (tap to move, hold to pause; the page stays locked until the last card) */
-.pg.sna{padding:0;overflow:hidden;background:radial-gradient(circle at 15% 10%,rgba(255,255,255,.75),transparent 48%),var(--bg,#ffd1dc);transition:background .6s}
-.pg.sna>*{margin:0;max-width:none;width:auto}
-.sbar{position:absolute;left:.8rem;right:.8rem;top:calc(env(safe-area-inset-top,0px) + .7rem);display:flex;gap:2px;z-index:5}
-.sbar i{flex:1;height:4px;border-radius:2px;background:rgba(90,26,58,.2);overflow:hidden;position:relative}
-.sbar i::after{content:"";position:absolute;inset:0;background:var(--deep);transform:scaleX(0);transform-origin:left}
-.sbar i.done::after{transform:scaleX(1)}
-.sbar i.cur::after{animation:sfill var(--dur,5s) linear forwards}
-.sbar.paused i.cur::after{animation-play-state:paused}
-@keyframes sfill{to{transform:scaleX(1)}}
-.sdeck{position:absolute;inset:0;overflow:hidden}
-.scard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;padding:3.4rem 1.2rem 10rem;text-align:center}
-.scard.in{animation:cin .55s cubic-bezier(.2,.9,.3,1.1)}
-.scard.inb{animation:cinb .55s cubic-bezier(.2,.9,.3,1.1)}
-.scard.out{animation:cout .45s ease-in forwards;pointer-events:none}
-.scard.out.back{animation-name:coutb}
-@keyframes cin{from{transform:translateX(110%) rotate(8deg);opacity:0}}
-@keyframes cinb{from{transform:translateX(-110%) rotate(-8deg);opacity:0}}
-@keyframes cout{to{transform:translateX(-110%) rotate(-10deg);opacity:0}}
-@keyframes coutb{to{transform:translateX(110%) rotate(10deg);opacity:0}}
-.sno{display:flex;flex-direction:column;align-items:center;line-height:1}
-.sno b{font:700 clamp(4.2rem,22vw,6.2rem)/.95 'Fredoka',sans-serif;color:var(--hot);-webkit-text-stroke:8px #fff;paint-order:stroke fill;text-shadow:0 5px 0 rgba(201,42,110,.35);animation:nroll .7s cubic-bezier(.2,1.5,.4,1) .15s backwards}
-@keyframes nroll{from{transform:translateY(-50px) scale(.4) rotate(-12deg);opacity:0}}
-.sno span{font:700 .95rem 'Special Elite',monospace;color:var(--ink);opacity:.75;margin-top:.2rem}
-.sbox{background:#fff;border:4px solid var(--pink);border-radius:22px;padding:1rem 1.1rem;box-shadow:0 8px 0 var(--deep),0 16px 26px rgba(120,30,70,.25);max-width:94%;animation:bxp .6s cubic-bezier(.2,1.4,.4,1) .3s backwards}
-@keyframes bxp{from{transform:scale(.7) rotate(-3deg);opacity:0}}
-.sline{font:800 clamp(1.5rem,7.2vw,2.05rem)/1.45 'Nunito','Trebuchet MS',sans-serif;color:#3a1030}
-.sm{background:linear-gradient(transparent 58%,rgba(255,216,77,.9) 58%) no-repeat 0 0/0% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:hl 1.1s ease-out .9s forwards}
-@keyframes hl{to{background-size:100% 100%}}
-.sstk{font-size:3rem;line-height:1;animation:wig2 1.8s ease-in-out infinite}
-@keyframes wig2{50%{transform:rotate(10deg) scale(1.1)}}
-.sub2{font:800 1.45rem/1.25 'Nunito','Trebuchet MS',sans-serif;color:var(--deep)}
-.sstart{font:700 clamp(1.7rem,8.5vw,2.3rem) 'Fredoka',sans-serif;color:#fff;background:var(--hot);border:4px solid #fff;border-radius:999px;padding:.6rem 1.8rem;box-shadow:0 7px 0 var(--deep);animation:pulseb 1.3s ease-in-out infinite;pointer-events:none}
-.scard .cut{margin:.1rem 0}
-.sbtn{margin-top:.4rem}
-.szone{position:absolute;top:2.4rem;bottom:calc(env(safe-area-inset-bottom,0px) + 7.2rem);border:0;background:transparent;z-index:3}
-.szone.l{left:0;width:36%}
-.szone.r{right:0;width:64%}
-.pg.sna.fin .szone{pointer-events:none}
-.shint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8.4rem);text-align:center;font-size:1.25rem;color:var(--deep);z-index:4;pointer-events:none;opacity:.85}
-.pg.sna>.snx{display:none;position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom,0px) + 5.4rem);width:auto;z-index:4}
-.pg.sna.fin>.snx{display:block}
-#book.lock{overflow-x:hidden}
 /* photo wall: drop in, develop, drag, shuffle */
 .sheet .pl.pre{opacity:0;animation:none}
 .sheet .pl.land{animation:plland .95s cubic-bezier(.2,.9,.3,1.15) backwards,pbob 5s ease-in-out 1.4s infinite;animation-delay:var(--ld,0s),var(--bd,0s)}
@@ -587,22 +537,7 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
   <div class="hud"><p class="ghint hand" id="gxh">drag to look around ✋ tap a photo to open it</p><button class="nxt" type="button">Next &gt;&gt;</button></div>
 </section>
 
-<section class="pg sna" id="sunna">
-  <div class="sbar" id="sbar"></div>
-  <div class="sdeck" id="sdeck"></div>
-  <button class="szone l" id="sprev" type="button" aria-label="Previous one"></button>
-  <button class="szone r" id="snext" type="button" aria-label="Next one"></button>
-  <p class="shint hand" id="shint"></p>
-  <button class="nxt snx" type="button">Next &gt;&gt;</button>
-</section>
 
-<section class="pg numbers" id="numbers">
-  <h2 class="h2s" style="margin-bottom:1.2rem">By the numbers</h2>
-  <div class="meter"><b><span>Laughing with you</span><span>100%</span></b><div class="track"><i style="--v:100%"></i></div></div>
-  <div class="meter"><b><span>Missing you</span><span>always</span></b><div class="track"><i style="--v:96%"></i></div></div>
-  <div class="meter"><b><span>Winning arguments</span><span>12%</span></b><div class="track"><i style="--v:12%"></i></div></div>
-  <div class="meter"><b><span>Wanting you here</span><span>∞</span></b><div class="track"><i style="--v:100%"></i></div></div>
-</section>
 
 
 <section class="pg end" id="end">
@@ -654,35 +589,6 @@ const CONFIG = {
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
-  sunTitle: ["VANSHIKA","SUN NA YAAR"],   // the opening card of the 24-things page (one line per entry)
-  sunNaYaar: [               // your 24 short things (add, remove or change lines freely)
-    "Add thing #1 here",
-    "Add thing #2 here",
-    "Add thing #3 here",
-    "Add thing #4 here",
-    "Add thing #5 here",
-    "Add thing #6 here",
-    "Add thing #7 here",
-    "Add thing #8 here",
-    "Add thing #9 here",
-    "Add thing #10 here",
-    "Add thing #11 here",
-    "Add thing #12 here",
-    "Add thing #13 here",
-    "Add thing #14 here",
-    "Add thing #15 here",
-    "Add thing #16 here",
-    "Add thing #17 here",
-    "Add thing #18 here",
-    "Add thing #19 here",
-    "Add thing #20 here",
-    "Add thing #21 here",
-    "Add thing #22 here",
-    "Add thing #23 here",
-    "Add thing #24 here"
-  ],
-  sunLock: true,             // true = she cannot leave the 24-things page until the last card (so no message is missed)
-  sunLockMaxSec: 900,        // safety: the lock lifts by itself after this many seconds
   tourSpeed: 150,            // how fast the gallery glides from photo to photo (pixels per second; bigger = faster)
   tourPauseSec: 1.6,         // how long it rests on each photo
   surpriseMessage: "Thanks for being part of my life, I hope I could keep you forever with me.",   // the message that moves in on the last page
@@ -1087,74 +993,6 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
   let done=null;
   window.startIntro=()=>{if(done===null)done=setTimeout(()=>ask.classList.add('ready'),(t+1.2+(CONFIG.introHoldSec||3.5))*1000)};
   msg.addEventListener('click',()=>{clearTimeout(done);done=-1;msg.querySelectorAll('.w').forEach(w=>{w.style.animation='none';w.style.opacity=1;w.style.filter='none';w.style.transform='none'});setTimeout(()=>ask.classList.add('ready'),900)});
-})();
-
-// "Vanshika Sun na Yaar": the 24 things as animated cards. Cards move by themselves (length depends on the text), tap right = next, tap left = back, hold = pause. The page stays locked until the last card.
-(function(){
-  const pg=$('sunna'); if(!pg) return;
-  const items=(CONFIG.sunNaYaar||[]).filter(Boolean), N=items.length, bookEl=$('book');
-  const bar=$('sbar'), deck=$('sdeck'), hint=$('shint');
-  const BG=['#ffd1dc','#ffe9a6','#cfeee0','#d9ccff','#ffd9c2','#cfe8ff'], SK=['🎈','🌸','💖','🦋','🎀','🌻','🧸','✨','🍰','🌷'], BS=['✨','💖','🎉','⭐','🌸'];
-  for(let i=0;i<N;i++) bar.append(document.createElement('i'));
-  const segs=[...bar.children];
-  for(let i=0;i<9;i++){const f=el('span','fl');f.textContent=SK[i%SK.length];f.style.cssText=`left:${rnd(0,92)}%;font-size:${rnd(1.2,2.2)}rem;animation-duration:${rnd(10,18)}s;animation-delay:${-rnd(0,16)}s;opacity:.5;z-index:0`;pg.prepend(f)}
-  let idx=-1, timer=null, paused=false, t0=0, left=0, seen=false;
-  const durFor=i=>i<0?10000:Math.min(9000,Math.max(4200,3000+70*items[i].length));
-  const cutRowS=(t,fs)=>{const r=el('div','cut');r.style.setProperty('--fs',fs);[...t].forEach((c,i)=>{if(c===' '){r.append(el('i'));return}const b=el('b');b.textContent=c;b.style.cssText=`--c:${CP[i%6]};--r:${(i*7)%9-4}deg;--t:${i%3===1?'#5a1a3a':'#fff'}`;r.append(b)});return r};
-  function burstAt(c){for(let i=0;i<9;i++){const q=el('i','pp');q.textContent=BS[i%5];const a=rnd(0,Math.PI*2),d=rnd(70,150);q.style.cssText=`left:50%;top:30%;font-size:${rnd(1.1,1.8)}rem;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${rnd(0,360)}deg`;c.append(q);setTimeout(()=>q.remove(),1300)}}
-  function build(i){
-    const c=el('div','scard');
-    if(i<0){
-      (CONFIG.sunTitle||['SUN NA YAAR']).forEach((t,k)=>c.append(cutRowS(t,k?'2.2rem':'1.7rem')));
-      const e=el('div','sstk');e.textContent='👂';c.append(e);
-      const sub=el('p','sub2');sub.textContent=N+' things I want you to hear ♥';c.append(sub);
-      const st=el('div','sstart');st.textContent='▶ TAP TO START';c.append(st);
-    }else if(i>=N){
-      c.append(cutRowS('HAPPY 24TH','2.2rem'));
-      const e=el('div','sstk');e.textContent='🎂';c.append(e);
-      const b=el('div','sbox');const l=el('p','sline');l.textContent='That’s all '+N+', Vanshika. Happy Birthday ♥';b.append(l);c.append(b);
-      const rb=el('button','btn sbtn');rb.type='button';rb.textContent='↺ read again';rb.onclick=()=>go(-1,1);c.append(rb);
-    }else{
-      const no=el('div','sno'),nb=el('b'),ns=el('span');nb.textContent=String(i+1).padStart(2,'0');ns.textContent='of '+N;no.append(nb,ns);c.append(no);
-      const bx=el('div','sbox'),ln=el('p','sline'),sm=el('span','sm');sm.textContent=items[i];ln.append(sm);bx.append(ln);c.append(bx);
-      const e=el('div','sstk');e.textContent=SK[i%SK.length];c.append(e);
-    }
-    if(i>=0) burstAt(c);
-    return c;
-  }
-  function render(dir){
-    const old=deck.querySelector('.scard:not(.out)');
-    if(old){old.classList.add('out');if(dir<0)old.classList.add('back');setTimeout(()=>old.remove(),500)}
-    const c=build(idx); c.classList.add(dir<0?'inb':'in'); deck.append(c);
-    pg.style.setProperty('--bg',BG[((idx+1)%BG.length+BG.length)%BG.length]);
-    segs.forEach((sg,i)=>{sg.classList.toggle('done',i<idx||idx>=N);sg.classList.toggle('cur',i===idx);sg.style.setProperty('--dur',(durFor(i)/1000)+'s')});
-    hint.textContent=(idx>=0&&idx<2)?'tap to move ›   hold to pause':'';
-    const fin=idx>=N; pg.classList.toggle('fin',fin);
-    if(fin){seen=true;bookEl.classList.remove('lock')}
-  }
-  function schedule(ms){
-    clearTimeout(timer); if(paused||idx>=N) return;
-    left=ms==null?durFor(idx):ms; t0=Date.now();
-    timer=setTimeout(()=>{if(pg.classList.contains('on'))go(idx+1,1);else schedule(800)},left);
-  }
-  function go(i,dir){idx=Math.max(-1,Math.min(N,i));render(dir||1);schedule()}
-  [['sprev',-1],['snext',1]].forEach(([id,d0])=>{
-    const z=$(id); let hold=0, holding=false;
-    const resume=()=>{holding=false;paused=false;bar.classList.remove('paused');schedule(Math.max(600,left))};
-    z.addEventListener('pointerdown',()=>{holding=false;hold=setTimeout(()=>{holding=true;paused=true;bar.classList.add('paused');left-=Date.now()-t0;clearTimeout(timer)},320)});
-    z.addEventListener('pointerup',()=>{clearTimeout(hold);if(holding){resume();return}const dir=(idx<0&&d0<0)?1:d0;go(idx+dir,dir)});
-    z.addEventListener('pointercancel',()=>{clearTimeout(hold);if(holding)resume()});
-  });
-  // start from the beginning each time she arrives; lock the page until she has seen all of it
-  let was=false;
-  setInterval(()=>{
-    const on=pg.classList.contains('on');
-    if(on&&!was){
-      was=true; go(-1,1);
-      if(CONFIG.sunLock!==false&&!seen){bookEl.classList.add('lock');setTimeout(()=>bookEl.classList.remove('lock'),(CONFIG.sunLockMaxSec||900)*1000)}
-    }else if(!on&&was){was=false;clearTimeout(timer)}
-  },400);
-  idx=-1; render(1);
 })();
 
 // the gate: countdown first. "OPEN IT NOW" only opens from her birthday (or with the bypass password); then the message and the surprise question
