@@ -935,11 +935,11 @@ const CONFIG = {
   introWordSec: 0.4,         // seconds between words (bigger = slower)
   introHoldSec: 2,           // seconds after the last word before "Do you want a surprise?" appears under the card
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
-  music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
-  music2: ["song2.mpeg","song2.mp3","song2.m4a"],   // the second song: plays ONCE (no loop) when she taps "Open your surprise" on the last page; the first song fades out
-  music3: ["song3.mpeg","song3.mp3","song3.mp4","song3.m4a"],   // the third song (about 10 seconds): plays once on the message screen after she opens the countdown; the first song pauses, then comes back when it ends
+  music: ["song.mpeg","song1.mpeg","song.mp3","song1.mp3","song.m4a","song1.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
+  songEnd: ["song3.mpeg","song3.mp3","song3.m4a","song3.mp4"],   // LAST PAGE: plays once (no loop) when she taps "Open your surprise"; the film song fades out
+  songIntro: ["song2.mpeg","song2.mp3","song2.m4a","song2.mp4"],   // SECOND PAGE (the message screen): plays once (no loop), about 10 seconds. The first song (song1) stops for good as soon as she opens the countdown.
   introTotalSec: 10,         // the message screen finishes writing itself and the surprise question appears at about this many seconds (match it to song3's length)
-  music4: ["song4.mpeg","song4.mp3","song4.mp4","song4.m4a"],   // the fourth song: starts when she taps "Play the gallery", loops, and stops when she taps "Open your surprise" (song2 takes over)
+  songFilm: ["song4.mpeg","song4.mp3","song4.mp4","song4.m4a"],   // FILM + GALLERY: starts when she taps "Play the gallery", loops until she taps "Open your surprise"
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   tourSpeed: 150,            // how fast the gallery glides from photo to photo (pixels per second; bigger = faster)
   tourPauseSec: 1.6,         // how long it rests on each photo
@@ -999,7 +999,7 @@ function nextSong(why){
   if(++songK<songs.length){bgm.src=songs[songK];if(bgm.load)bgm.load();tryAuto()} else mNote(why||"song can't play");
 }
 bgm.addEventListener('error',()=>nextSong("song can't play: save it as an MP3 named song.mp3"));
-function tryAuto(){bgm.play().then(()=>{setMus();mHint(false)}).catch(e=>{
+function tryAuto(){if(bgmOff)return;bgm.play().then(()=>{setMus();mHint(false)}).catch(e=>{
   if(e&&e.name==='NotSupportedError'){nextSong("song can't play: save it as an MP3 named song.mp3");return}
   mHint(true);bgm.muted=true;bgm.play().then(setMus).catch(()=>{})
 })}
@@ -1278,13 +1278,20 @@ $('surx').onclick=()=>sur.classList.remove('show');
   $('party').addEventListener('click',()=>{gw.classList.add('opened');cannon({l:bg});setTimeout(()=>gw.classList.remove('opened'),4500)});
 })();
 
-// third song: plays once when the message screen opens (about 10 s). The first song pauses, then comes back when it ends.
+// song1 (the background song) stops for good the moment she opens the countdown
+window.stopSong1=()=>{
+  bgmOff=true; mHint(false);
+  const out=()=>{try{bgm.pause()}catch(e){} bgm.volume=vol; syncHint()};
+  if(canVol&&!bgm.paused){let v=bgm.volume;const iv=setInterval(()=>{v-=.06;if(v<=.02){clearInterval(iv);out()}else bgm.volume=Math.max(0,v)},60)} else out();
+};
+
+// song2 (the message screen): plays once when the message screen opens (about 10 s). The first song pauses, then comes back when it ends.
 const bgm3=new Audio(); bgm3.loop=false; bgm3.preload='auto'; bgm3.volume=vol;
-const s3list=withCase(CONFIG.music3||[]); let s3k=0, s3Unlock=false, s3Started=false, s3Hidden=false;
+const s3list=withCase(CONFIG.songIntro||[]); let s3k=0, s3Unlock=false, s3Started=false, s3Hidden=false;
 if(s3list.length) bgm3.src=s3list[0];
 bgm3.addEventListener('error',()=>{
   if(++s3k<s3list.length){bgm3.src=s3list[s3k]; if(bgm3.load)bgm3.load(); if(s3Started)bgm3.play().catch(()=>{})}
-  else mNote('song3 not found: name it song3.mp4');
+  else mNote('song2 not found: name it song2.mpeg');
 });
 // phones only allow sound that starts from a tap: warm the song up silently on her tap, then play it for real a moment later
 window.unlockSong3=()=>{
@@ -1313,12 +1320,12 @@ document.addEventListener('visibilitychange',()=>{
 
 // fourth song: starts when she taps "Play the gallery", loops, and stops when song2 takes over on the last page
 const bgm4=new Audio(); bgm4.loop=true; bgm4.preload='none'; bgm4.volume=vol;
-const s4list=withCase(CONFIG.music4||[]); let s4k=0, s4Prep=false, s4Started=false, s4Stopped=false, s4Hidden=false;
+const s4list=withCase(CONFIG.songFilm||[]); let s4k=0, s4Prep=false, s4Started=false, s4Stopped=false, s4Hidden=false;
 function prepSong4(){ if(s4Prep||!s4list.length) return; s4Prep=true; bgm4.preload='auto'; bgm4.src=s4list[0]; if(bgm4.load) bgm4.load(); }
 window.prepSong4=prepSong4;
 bgm4.addEventListener('error',()=>{
   if(++s4k<s4list.length){bgm4.src=s4list[s4k]; if(bgm4.load)bgm4.load(); if(s4Started&&!s4Stopped)bgm4.play().catch(()=>{})}
-  else mNote('song4 not found: name it song4.mp4');
+  else mNote('song4 not found: name it song4.mpeg');
 });
 window.startSong4=()=>{ if(!s4list.length||s4Started) return; s4Started=true; prepSong4(); bgm4.play().catch(()=>{}); };
 window.stopSong4=()=>{
@@ -1341,18 +1348,16 @@ const bgm2=new Audio(); bgm2.loop=false; bgm2.preload='none'; bgm2.volume=vol;
 let s2list=[], s2k=0, s2Prep=false, s2Started=false, s2Hidden=false;
 function prepSong2(){
   if(s2Prep) return; s2Prep=true;
-  s2list=withCase(CONFIG.music2||[]); if(!s2list.length) return;
+  s2list=withCase(CONFIG.songEnd||[]); if(!s2list.length) return;
   bgm2.preload='auto'; bgm2.src=s2list[0]; if(bgm2.load) bgm2.load();
 }
 window.prepSong2=prepSong2;
 bgm2.addEventListener('error',()=>{
   if(++s2k<s2list.length){bgm2.src=s2list[s2k]; if(bgm2.load)bgm2.load(); if(s2Started)bgm2.play().catch(()=>{})}
-  else mNote('song2 not found: name it song2.mp3');
+  else mNote('song3 not found: name it song3.mpeg');
 });
 bgm2.addEventListener('playing',()=>{
-  if(bgmOff) return; bgmOff=true; mHint(false); if(window.stopSong4)stopSong4();
-  const out=()=>{try{bgm.pause()}catch(e){} bgm.volume=vol; syncHint()};
-  if(canVol&&!bgm.paused){let v=bgm.volume;const iv=setInterval(()=>{v-=.06;if(v<=.02){clearInterval(iv);out()}else bgm.volume=Math.max(0,v)},60)} else out();
+  bgmOff=true; mHint(false); if(window.stopSong4)stopSong4(); try{bgm.pause()}catch(e){}
 });
 $('party').addEventListener('click',()=>{
   if(s2Started) return; s2Started=true; prepSong2();
@@ -1564,6 +1569,7 @@ document.querySelectorAll('.note p').forEach(p=>{
   // opens only when the SERVER time has reached her birthday (on a local preview from a file, the device clock is used)
   const isOpen=()=>clockOk&&nowMs()>=target;
   function proceed(){
+    if(window.stopSong1)stopSong1();
     mdl.classList.remove('show');
     cannon(tmrStage); firework(tmrStage); navigator.vibrate&&navigator.vibrate(40);
     setTimeout(()=>{scrTo(ask);if(window.startIntro)startIntro();if(window.startSong3)startSong3();if(window.prepSong4)setTimeout(prepSong4,3000)},1000);
