@@ -704,6 +704,26 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 .note{font-size:1.25rem;line-height:30px;background:repeating-linear-gradient(#fffdf4 0 29px,#f3d6de 29px 30px);padding:1rem 1.2rem 1.1rem 1.4rem}
 .note p:first-child{font-size:1.45rem;line-height:30px}
 .mirwrap{margin-bottom:.9rem}
+
+/* ===== the last letter: a handwritten card ===== */
+.hcard{position:relative;z-index:2;width:min(90vw,380px);max-height:88dvh;overflow-y:auto;padding:1.5rem 1.4rem 1.3rem;border-radius:6px;transform:rotate(-1deg);outline:2px dashed rgba(224,130,160,.55);outline-offset:-9px;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.75),transparent 42%),repeating-linear-gradient(0deg,rgba(150,110,60,.04) 0 2px,transparent 2px 5px),#fff9ee;box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px rgba(233,196,106,.5);display:flex;flex-direction:column;align-items:center;gap:.5rem;scrollbar-width:none}
+.hcard::-webkit-scrollbar{display:none}
+.hcard::before{content:"\1F33F";position:absolute;left:10px;top:6px;font-size:1.5rem;opacity:.8;transform:rotate(-20deg)}
+.hcard::after{content:"\1F338";position:absolute;right:12px;bottom:8px;font-size:1.6rem;opacity:.85;transform:rotate(15deg)}
+.sur.show .hcard{animation:hcup 1.2s cubic-bezier(.2,1.2,.4,1) .15s backwards}
+@keyframes hcup{from{transform:translateY(70vh) rotate(9deg) scale(.7);opacity:0}}
+.hcard .surpl{width:min(40vw,150px);flex:none;margin:.5rem 0 .6rem;padding:8px 8px 28px;box-shadow:0 8px 16px rgba(60,30,20,.35);z-index:1}
+.sur.show .hcard .surpl{animation:none}
+.sur.show .hcard .surpl .im img{animation:dev 1.8s ease-out .6s backwards}
+.hcard .surmsg{width:100%;max-width:none;padding:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none;text-align:left;color:#1f3a8a;font:700 1.65rem/1.35 'Caveat','Patrick Hand',cursive}
+.hcard .sp{display:block;margin-bottom:.45rem}
+.hcard .sp.gr{font:400 2.5rem/1.15 'Great Vibes','Pacifico',cursive;color:#1f3a8a}
+.hcard .sw{display:inline-block;opacity:0;animation:inkin .55s ease-out forwards}
+@keyframes inkin{from{opacity:0;filter:blur(2px);clip-path:inset(0 100% 0 0)}to{opacity:1;filter:none;clip-path:inset(0 0 0 0)}}
+.hcard .sw.fv{color:#c0245e;text-decoration:underline wavy rgba(192,36,94,.65);text-underline-offset:4px;animation:inkin .55s ease-out forwards}
+.hcard .sursign{align-self:flex-end;color:#c0245e;text-shadow:none;font-size:2.4rem;margin-right:.6rem}
+@media (prefers-reduced-motion:reduce){.hcard .sw{opacity:1!important;clip-path:none!important}}
+@media (max-height:640px){.hcard .surpl{width:min(32vw,110px)}.hcard .surmsg{font-size:1.45rem}}
 </style>
 </head>
 <body>
@@ -860,9 +880,11 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 
 <div id="sur" class="sur" role="dialog" aria-label="A surprise for you">
   <button class="surx" id="surx" type="button" aria-label="Close">&#xD7;</button>
-  <figure class="pl surpl" style="--r:-2deg"><div class="im" data-photo="surprise"></div></figure>
-  <p class="surmsg" id="surmsg"></p>
-  <p class="sursign" id="sursign">&mdash; Rohan &hearts;</p>
+  <div class="hcard">
+    <figure class="pl surpl" style="--r:3deg"><div class="im" data-photo="surprise"></div></figure>
+    <p class="surmsg" id="surmsg"></p>
+    <p class="sursign" id="sursign">&mdash; Rohan &hearts;</p>
+  </div>
 </div>
 <div id="lb" role="dialog" aria-label="Photo viewer"><button class="lbx" aria-label="Close">&#xD7;</button><span class="lbi"></span><button class="lbp" aria-label="Previous">&#x2039;</button><button class="lbn" aria-label="Next">&#x203A;</button><div class="lbm"></div><p class="lbc hand"></p></div>
 <div id="dots"></div>
@@ -914,9 +936,14 @@ const CONFIG = {
   introHoldSec: 2,           // seconds after the last word before "Do you want a surprise?" appears under the card
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
+  music2: ["song2.mpeg","song2.mp3","song2.m4a"],   // the second song: plays ONCE (no loop) when she taps "Open your surprise" on the last page; the first song fades out
+  music3: ["song3.mpeg","song3.mp3","song3.mp4","song3.m4a"],   // the third song (about 10 seconds): plays once on the message screen after she opens the countdown; the first song pauses, then comes back when it ends
+  introTotalSec: 10,         // the message screen finishes writing itself and the surprise question appears at about this many seconds (match it to song3's length)
+  music4: ["song4.mpeg","song4.mp3","song4.mp4","song4.m4a"],   // the fourth song: starts when she taps "Play the gallery", loops, and stops when she taps "Open your surprise" (song2 takes over)
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   tourSpeed: 150,            // how fast the gallery glides from photo to photo (pixels per second; bigger = faster)
   tourPauseSec: 1.6,         // how long it rests on each photo
+  surpriseLetter: ["Vanshika,", "Thanks for being part of my life, I hope I could keep you forever with me."],   // the handwritten card on the last page: one entry per paragraph (the first one ending in a comma is the greeting). Send me your letter and I will put it here.
   surpriseMessage: "Thanks for being part of my life, I hope I could keep you forever with me.",   // the message that moves in on the last page
   heroIndex: 0,              // the photo with "Happy Birthday" popping on it (0 = the first photo)
   filmPhotos: [0,1,2,3,4,5,6,7,8,9,10,11],   // which photos play in the film (0 = first photo). All 12.
@@ -954,7 +981,7 @@ const bgm=new Audio(); bgm.loop=true;
 bgm.onended=()=>{bgm.currentTime=0;bgm.play().catch(()=>{})};
 const vol=CONFIG.musicVolume||.5; bgm.volume=vol;
 const canVol=Math.abs(bgm.volume-vol)<.01;
-let bgmReady=false, wantPlay=false, bgmOff=false, resumeAfter=false, hiddenPause=false;
+let bgmReady=false, wantPlay=false, bgmOff=false, resumeAfter=false, hiddenPause=false, s3Hold=false;
 const setMus=()=>{};
 function duck(on){
   if(!bgmReady) return;
@@ -963,7 +990,7 @@ function duck(on){
   else if(resumeAfter&&!bgmOff){resumeAfter=false;bgm.play().then(setMus).catch(()=>{})}
 }
 const mHint=on=>{const m=$('mtap');if(m){m.textContent='\uD83C\uDFB5 tap anywhere for the music';m.classList.toggle('show',on)}};
-const syncHint=()=>{if(!bgmReady)return;mHint((bgm.paused&&!resumeAfter&&!hiddenPause)||bgm.muted)};
+const syncHint=()=>{if(!bgmReady)return;if(bgmOff){mHint(false);return}mHint((bgm.paused&&!resumeAfter&&!hiddenPause&&!s3Hold)||bgm.muted)};
 ['playing','pause','volumechange'].forEach(t=>bgm.addEventListener(t,syncHint));
 const mNote=t=>{if(CONFIG.editMode){const m=$('mtap');if(m){m.textContent='\u26A0 '+t;m.classList.add('show')}}};   // only visible to you while editMode is true
 let songs=[], songK=0, lastAdv=0;
@@ -977,7 +1004,7 @@ function tryAuto(){bgm.play().then(()=>{setMus();mHint(false)}).catch(e=>{
   mHint(true);bgm.muted=true;bgm.play().then(setMus).catch(()=>{})
 })}
 const GEST=['pointerdown','pointerup','click','keydown','touchend'];
-const gest=()=>{if(bgmOff||!bgmReady||resumeAfter)return;bgm.muted=false;(bgm.paused?bgm.play():Promise.resolve()).then(()=>{setMus();mHint(false)}).catch(()=>{})};
+const gest=()=>{if(bgmOff||!bgmReady||resumeAfter||s3Hold)return;bgm.muted=false;(bgm.paused?bgm.play():Promise.resolve()).then(()=>{setMus();mHint(false)}).catch(()=>{})};
 GEST.forEach(t=>addEventListener(t,gest,true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!bgm.paused){bgm.pause();hiddenPause=true}}else if(hiddenPause&&!bgmOff){hiddenPause=false;bgm.play().catch(()=>{})}});
 (async()=>{
@@ -1163,8 +1190,13 @@ $('party').addEventListener('click',()=>{
 const sur=$('sur'), surmsg=$('surmsg');
 function showSurprise(){
   surmsg.innerHTML='';
-  const nw=(CONFIG.surpriseMessage||'').split(/\s+/).filter(Boolean).length; $('sursign').style.setProperty('--sd',(1.7+nw*.2+.6).toFixed(2)+'s');
-  (CONFIG.surpriseMessage||'').split(/\s+/).filter(Boolean).forEach((w,i)=>{const sp=el('span','sw');sp.textContent=w;sp.style.cssText=`--wr:${rnd(-14,14).toFixed(0)}deg;animation-delay:${(1.7+i*.2).toFixed(2)}s`;if(/^forever/i.test(w))sp.classList.add('fv');surmsg.append(sp);surmsg.append(document.createTextNode(' '))});
+  const paras=(CONFIG.surpriseLetter&&CONFIG.surpriseLetter.length)?CONFIG.surpriseLetter:[CONFIG.surpriseMessage||'']; let wn=0;
+  paras.forEach((ptxt,pi)=>{
+    const d=el('span','sp'+(pi===0&&paras.length>1&&/[,:]\s*$/.test(ptxt)?' gr':''));
+    ptxt.split(/\s+/).filter(Boolean).forEach(w=>{const sp=el('span','sw');sp.textContent=w;sp.style.animationDelay=(1.3+wn*.15).toFixed(2)+'s';if(/^forever/i.test(w))sp.classList.add('fv');d.append(sp);d.append(document.createTextNode(' '));wn++});
+    surmsg.append(d);
+  });
+  $('sursign').style.setProperty('--sd',(1.3+wn*.15+.5).toFixed(2)+'s');
   sur.classList.remove('show'); void sur.offsetWidth; sur.classList.add('show');
   for(let i=0;i<30;i++){const q=el('i','pp');q.textContent=['\u2728','\ud83d\udc96','\ud83c\udf38','\u2b50'][i%4];const a=rnd(0,Math.PI*2),d=rnd(90,230);q.style.cssText=`left:50%;top:36%;font-size:${rnd(1.1,2).toFixed(2)}rem;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${rnd(0,360).toFixed(0)}deg;z-index:2`;sur.append(q);setTimeout(()=>q.remove(),1400)}
   for(let i=0;i<14;i++){const h=el('span','fl');h.textContent=i%3?'\uD83D\uDC96':'\uD83C\uDF38';h.style.cssText=`left:${rnd(0,95)}%;font-size:${rnd(1.2,2.4)}rem;animation-duration:${rnd(6,11)}s;animation-delay:${rnd(0,5)}s;z-index:1`;sur.append(h);setTimeout(()=>h.remove(),17000)}
@@ -1209,7 +1241,7 @@ $('surx').onclick=()=>sur.classList.remove('show');
     if(elapsed>=sc.d) enter(idx+1);
   }
   function open(from){
-    build(); opener=from; paused=false; film.classList.remove('open-c','paused'); void film.offsetWidth;
+    build(); if(window.prepSong2)prepSong2(); if(window.startSong4)startSong4(); opener=from; paused=false; film.classList.remove('open-c','paused'); void film.offsetWidth;
     film.classList.add('on'); book.classList.add('lock'); running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); enter(0);
   }
   function close(adv){
@@ -1245,6 +1277,93 @@ $('surx').onclick=()=>sur.classList.remove('show');
   gw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('party').click()}});
   $('party').addEventListener('click',()=>{gw.classList.add('opened');cannon({l:bg});setTimeout(()=>gw.classList.remove('opened'),4500)});
 })();
+
+// third song: plays once when the message screen opens (about 10 s). The first song pauses, then comes back when it ends.
+const bgm3=new Audio(); bgm3.loop=false; bgm3.preload='auto'; bgm3.volume=vol;
+const s3list=withCase(CONFIG.music3||[]); let s3k=0, s3Unlock=false, s3Started=false, s3Hidden=false;
+if(s3list.length) bgm3.src=s3list[0];
+bgm3.addEventListener('error',()=>{
+  if(++s3k<s3list.length){bgm3.src=s3list[s3k]; if(bgm3.load)bgm3.load(); if(s3Started)bgm3.play().catch(()=>{})}
+  else mNote('song3 not found: name it song3.mp4');
+});
+// phones only allow sound that starts from a tap: warm the song up silently on her tap, then play it for real a moment later
+window.unlockSong3=()=>{
+  if(!s3list.length||s3Started||s3Unlock) return; s3Unlock=true; bgm3.muted=true;
+  const done=()=>{bgm3.muted=false;s3Unlock=false}, p=bgm3.play();
+  if(p&&p.then) p.then(()=>{bgm3.pause();try{bgm3.currentTime=0}catch(e){}done()}).catch(done); else done();
+};
+window.startSong3=()=>{
+  if(!s3list.length||s3Started) return; s3Started=true; bgm3.muted=false; try{bgm3.currentTime=0}catch(e){} bgm3.play().catch(()=>{});
+};
+bgm3.addEventListener('playing',()=>{
+  if(s3Unlock||!s3Started||s3Hold) return; s3Hold=true; mHint(false);
+  const out=()=>{try{bgm.pause()}catch(e){} bgm.volume=vol};
+  if(canVol&&!bgm.paused){let v=bgm.volume;const iv=setInterval(()=>{v-=.06;if(v<=.02){clearInterval(iv);out()}else bgm.volume=Math.max(0,v)},60)} else out();
+});
+bgm3.addEventListener('ended',()=>{
+  s3Hold=false; if(bgmOff||!bgmReady) return;
+  bgm.muted=false; if(canVol)bgm.volume=0;
+  bgm.play().then(()=>{if(canVol){let v=0;const iv=setInterval(()=>{v+=.05;if(v>=vol){bgm.volume=vol;clearInterval(iv)}else bgm.volume=v},80)}}).catch(()=>{});
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!s3Started) return;
+  if(document.hidden){if(!bgm3.paused&&!bgm3.ended){bgm3.pause();s3Hidden=true}}
+  else if(s3Hidden){s3Hidden=false;bgm3.play().catch(()=>{})}
+});
+
+// fourth song: starts when she taps "Play the gallery", loops, and stops when song2 takes over on the last page
+const bgm4=new Audio(); bgm4.loop=true; bgm4.preload='none'; bgm4.volume=vol;
+const s4list=withCase(CONFIG.music4||[]); let s4k=0, s4Prep=false, s4Started=false, s4Stopped=false, s4Hidden=false;
+function prepSong4(){ if(s4Prep||!s4list.length) return; s4Prep=true; bgm4.preload='auto'; bgm4.src=s4list[0]; if(bgm4.load) bgm4.load(); }
+window.prepSong4=prepSong4;
+bgm4.addEventListener('error',()=>{
+  if(++s4k<s4list.length){bgm4.src=s4list[s4k]; if(bgm4.load)bgm4.load(); if(s4Started&&!s4Stopped)bgm4.play().catch(()=>{})}
+  else mNote('song4 not found: name it song4.mp4');
+});
+window.startSong4=()=>{ if(!s4list.length||s4Started) return; s4Started=true; prepSong4(); bgm4.play().catch(()=>{}); };
+window.stopSong4=()=>{
+  if(!s4Started||s4Stopped) return; s4Stopped=true;
+  if(canVol){let v=bgm4.volume;const iv=setInterval(()=>{v-=.05;if(v<=.02){clearInterval(iv);bgm4.pause()}else bgm4.volume=Math.max(0,v)},60)} else bgm4.pause();
+};
+bgm4.addEventListener('playing',()=>{
+  if(s3Hold||s4Stopped) return; s3Hold=true; mHint(false);
+  const out=()=>{try{bgm.pause()}catch(e){} bgm.volume=vol};
+  if(canVol&&!bgm.paused){let v=bgm.volume;const iv=setInterval(()=>{v-=.06;if(v<=.02){clearInterval(iv);out()}else bgm.volume=Math.max(0,v)},60)} else out();
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!s4Started||s4Stopped) return;
+  if(document.hidden){if(!bgm4.paused){bgm4.pause();s4Hidden=true}}
+  else if(s4Hidden){s4Hidden=false;bgm4.play().catch(()=>{})}
+});
+
+// second song: when she taps "Open your surprise", the background song fades out and song2 plays once (no loop), then stops
+const bgm2=new Audio(); bgm2.loop=false; bgm2.preload='none'; bgm2.volume=vol;
+let s2list=[], s2k=0, s2Prep=false, s2Started=false, s2Hidden=false;
+function prepSong2(){
+  if(s2Prep) return; s2Prep=true;
+  s2list=withCase(CONFIG.music2||[]); if(!s2list.length) return;
+  bgm2.preload='auto'; bgm2.src=s2list[0]; if(bgm2.load) bgm2.load();
+}
+window.prepSong2=prepSong2;
+bgm2.addEventListener('error',()=>{
+  if(++s2k<s2list.length){bgm2.src=s2list[s2k]; if(bgm2.load)bgm2.load(); if(s2Started)bgm2.play().catch(()=>{})}
+  else mNote('song2 not found: name it song2.mp3');
+});
+bgm2.addEventListener('playing',()=>{
+  if(bgmOff) return; bgmOff=true; mHint(false); if(window.stopSong4)stopSong4();
+  const out=()=>{try{bgm.pause()}catch(e){} bgm.volume=vol; syncHint()};
+  if(canVol&&!bgm.paused){let v=bgm.volume;const iv=setInterval(()=>{v-=.06;if(v<=.02){clearInterval(iv);out()}else bgm.volume=Math.max(0,v)},60)} else out();
+});
+$('party').addEventListener('click',()=>{
+  if(s2Started) return; s2Started=true; prepSong2();
+  if(!s2list.length) return;
+  bgm2.play().catch(()=>{});
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!s2Started) return;
+  if(document.hidden){if(!bgm2.paused&&!bgm2.ended){bgm2.pause();s2Hidden=true}}
+  else if(s2Hidden){s2Hidden=false;bgm2.play().catch(()=>{})}
+});
 
 // night party scene + crackers (used on the countdown screen and on the cover)
 const coverPg=$('cover'), party=el('div','party');
@@ -1377,15 +1496,16 @@ document.querySelectorAll('.note p').forEach(p=>{
 // intro message: words appear slowly while the camera video plays, then the question fades in (tap the message to skip)
 (function(){
   const msg=$('msg'), ask=$('ask'); if(!msg||!ask) return;
-  const lines=CONFIG.intro||[]; let t=2.2;   // words start after the photo has dropped in and the card has appeared
+  const lines=CONFIG.intro||[]; let t=2.2, step=CONFIG.introWordSec||.4, gapL=1, readyAt=null;
+  if(CONFIG.introTotalSec){const W=lines.join(' ').split(/\s+/).filter(Boolean).length, T=CONFIG.introTotalSec; t=1.3; gapL=.2; step=Math.max(.04,(T-2.6-1.3-lines.length*gapL)/Math.max(1,W-1)); readyAt=T-1.2}   // words start after the photo has dropped in and the card has appeared
   if(!lines.length){ask.classList.add('ready');return}
   lines.forEach(L=>{
     const ln=el('span','ln');
-    L.split(/\s+/).filter(Boolean).forEach(w=>{const sp=el('span','w');sp.textContent=w;sp.style.setProperty('--t',t.toFixed(2)+'s');t+=CONFIG.introWordSec||.4;ln.append(sp);ln.append(document.createTextNode(' '))});
-    msg.append(ln); t+=1;
+    L.split(/\s+/).filter(Boolean).forEach(w=>{const sp=el('span','w');sp.textContent=w;sp.style.setProperty('--t',t.toFixed(2)+'s');t+=step;ln.append(sp);ln.append(document.createTextNode(' '))});
+    msg.append(ln); t+=gapL;
   });
   let done=null;
-  window.startIntro=()=>{if(done===null)done=setTimeout(()=>ask.classList.add('ready'),(t+1.2+(CONFIG.introHoldSec||3.5))*1000)};
+  window.startIntro=()=>{if(done===null)done=setTimeout(()=>ask.classList.add('ready'),(readyAt!==null?readyAt:(t+1.2+(CONFIG.introHoldSec||3.5)))*1000)};
   msg.addEventListener('click',()=>{clearTimeout(done);done=-1;msg.querySelectorAll('.w').forEach(w=>{w.style.animation='none';w.style.opacity=1;w.style.filter='none';w.style.transform='none'});setTimeout(()=>ask.classList.add('ready'),900)});
 })();
 
@@ -1446,9 +1566,10 @@ document.querySelectorAll('.note p').forEach(p=>{
   function proceed(){
     mdl.classList.remove('show');
     cannon(tmrStage); firework(tmrStage); navigator.vibrate&&navigator.vibrate(40);
-    setTimeout(()=>{scrTo(ask);if(window.startIntro)startIntro()},1000);
+    setTimeout(()=>{scrTo(ask);if(window.startIntro)startIntro();if(window.startSong3)startSong3();if(window.prepSong4)setTimeout(prepSong4,3000)},1000);
   }
   $('openit').onclick=async()=>{
+    if(window.unlockSong3)unlockSong3();
     await syncClock();
     if(isOpen()) return proceed();
     mbox.classList.remove('pwopen','bad'); mmsg.textContent='';
@@ -1482,6 +1603,7 @@ document.querySelectorAll('.note p').forEach(p=>{
     return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
   }
   function tryPw(){
+    if(window.unlockSong3)unlockSong3();
     if(CONFIG.passHash&&sha256hex(CONFIG.passSalt+':'+bpw.value.trim().toLowerCase())===CONFIG.passHash){bpw.value='';return proceed()}
     mbox.classList.remove('bad');void mbox.offsetWidth;mbox.classList.add('bad');
     mmsg.textContent='oops, not quite, try again \uD83D\uDE48'; bpw.value=''; navigator.vibrate&&navigator.vibrate([60,40,60]);
