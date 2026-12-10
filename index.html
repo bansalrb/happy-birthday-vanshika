@@ -513,6 +513,48 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 .paper p:first-of-type{font:400 2.4rem/34px 'Great Vibes','Pacifico',cursive;color:#d8246f}
 .paper p.sign{font:400 2.4rem/34px 'Great Vibes','Pacifico',cursive;color:#d8246f;text-align:right}
 .paper .w.hl{background:linear-gradient(transparent 52%,rgba(255,160,205,.7) 52% 92%,transparent 92%);border-radius:3px;color:#4a0d33}
+
+/* ===== wish screen v2: a temple-evening night, glowing cake, lanterns, garland ===== */
+#cake{overflow:hidden;gap:.7rem;background:radial-gradient(ellipse at 50% 105%,rgba(255,150,90,.5),transparent 58%),linear-gradient(180deg,#14042e 0%,#3a0f5c 52%,#7a1b5e 100%)}
+#cake>*{position:relative;z-index:1}
+#cake>.cbg,#cake>.garland,#cake>.gpet{position:absolute}
+#cake>.cbg{inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#cake>.gpet{z-index:2}
+#cake>.pt{position:absolute;z-index:5}
+#cake .ctitle{font-size:clamp(1.5rem,7.4vw,2rem);margin-top:1.2rem}
+#cake .chint{color:#ffd9e8}
+.garland{top:env(safe-area-inset-top,0px);left:0;right:0;height:50px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:3}
+.garland::before{content:"";position:absolute;left:-2%;right:-2%;top:-14px;height:42px;border-bottom:3px solid rgba(255,214,120,.65);border-radius:0 0 50% 50%/0 0 100% 100%}
+.mg{width:22px;height:22px;margin-top:var(--y,0px);border-radius:50%;background:radial-gradient(circle,#ffd23f 0 26%,#ff9a1f 28% 60%,#ff6a00 62%);box-shadow:0 0 8px rgba(255,150,0,.7);animation:mgs 3s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes mgs{50%{transform:translateY(4px) rotate(12deg)}}
+.bell{position:absolute;top:30px;width:22px;height:26px;transform-origin:50% -22px;animation:bsw 2.4s ease-in-out infinite}
+.bell::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#c98a0a,#ffe27a 45%,#c98a0a);border-radius:50% 50% 6px 6px/80% 80% 6px 6px;box-shadow:0 0 10px rgba(255,210,63,.6)}
+.bell::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#a06a08}
+@keyframes bsw{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.lan{position:absolute;bottom:-70px;width:26px;height:34px;border-radius:40% 40% 36% 36%/30% 30% 40% 40%;background:linear-gradient(#ffb347,#ff6a3d);box-shadow:0 0 22px 7px rgba(255,160,70,.5);animation:lanup var(--d,18s) linear infinite;animation-delay:var(--dl,0s)}
+.lan::before{content:"";position:absolute;inset:5px 8px;background:rgba(255,240,170,.75);border-radius:50%;filter:blur(2px)}
+@keyframes lanup{0%{transform:translate(0,0) scale(var(--s,1))}50%{transform:translate(14px,calc(-60*var(--dv))) scale(var(--s,1))}100%{transform:translate(-6px,calc(-125*var(--dv))) scale(var(--s,1))}}
+.wishmsg{max-width:min(90vw,360px);font-size:1.4rem;line-height:1.2;color:#ffe9f2;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.55);transition:opacity .6s}
+.wishmsg .w{display:inline-block;opacity:0;animation:wslow 1.1s ease-out forwards;animation-delay:var(--t)}
+.wishmsg .gold{color:#ffd23f;font-size:1.2em;text-shadow:0 0 14px rgba(255,210,63,.85)}
+.wishmsg.gone{opacity:0}
+.cakewrap{height:min(34dvh,250px);margin-top:1.6rem}
+#cake:not(.hide) .cakewrap{animation:cakein 1.1s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes cakein{from{transform:translateY(50px) scale(.75);opacity:0}}
+.ck.bot{background:linear-gradient(90deg,rgba(0,0,0,.1),transparent 22%,rgba(255,255,255,.22) 48%,transparent 74%,rgba(0,0,0,.12)),linear-gradient(#ff9cc4,#ff5f9e);box-shadow:inset 0 -12px 0 rgba(0,0,0,.08),0 5px 0 #d94a85}
+.ck.bot::after{content:"";position:absolute;left:0;right:0;top:52%;height:12px;background:radial-gradient(circle,#fff 3.5px,transparent 4.5px) 0 0/15px 12px repeat-x}
+.ck.top{background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 25%,rgba(255,255,255,.4) 50%,transparent 75%,rgba(0,0,0,.1)),linear-gradient(#fff6e0,#ffd9a0);box-shadow:0 4px 0 #e8b878}
+.ck.top::before{background:radial-gradient(circle at 10px 0,#ff6fa8 11px,transparent 12px) 0 0/22px 22px repeat-x}
+.spr{position:absolute;width:7px;height:2.6px;border-radius:2px}
+.spk{position:absolute;z-index:6;pointer-events:none;text-shadow:0 0 8px rgba(255,226,122,.9);animation:twk 1.6s ease-in-out infinite}
+.cutface{background:repeating-linear-gradient(180deg,#ffe9c2 0 16px,#ff8fba 16px 22px,#ffe9c2 22px 40px,#fff 40px 46px)}
+.diyas{display:flex;gap:1.7rem;justify-content:center;align-items:flex-end;height:30px}
+.diya{position:relative;display:block;width:38px;height:15px;background:linear-gradient(#f0944a,#9c4a1a);border-radius:0 0 40px 40px/0 0 15px 15px;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.diya::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:6px;border-radius:50%;background:#f7a35c}
+.dfl{position:absolute;left:50%;bottom:100%;width:10px;height:18px;margin-left:-5px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff3a0,#ffb703 55%,#ff5d2a);box-shadow:0 0 14px 6px rgba(255,190,60,.65);animation:flick .18s ease-in-out infinite alternate;transform-origin:50% 100%}
+.diya:nth-child(2) .dfl{animation-delay:-.09s}
+@media (prefers-reduced-motion:reduce){.wishmsg .w{opacity:1!important}}
+@media (max-height:640px){.wishmsg{font-size:1.2rem}.cakewrap{height:min(30dvh,210px)}}
 </style>
 </head>
 <body>
@@ -550,7 +592,10 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
     </div>
   </div>
   <div class="scr hide" id="cake">
+    <div class="cbg" id="cbg" aria-hidden="true"></div>
+    <div class="garland" id="garland" aria-hidden="true"></div>
     <p class="ctitle fd" id="ctitle">Make a wish, Vanshika &#x2728;</p>
+    <p class="wishmsg hand" id="wishmsg"></p>
     <div class="cakewrap" id="cakewrap">
       <div class="cake" id="cakeEl">
         <div class="ck top"><div class="candles" id="candles"><span class="cnd"><i class="flm"></i><b class="n2">2</b></span><span class="cnd"><i class="flm"></i><b class="n4">4</b></span></div><span class="sb sb1">&#x1F353;</span><span class="sb sb2">&#x1F353;</span><span class="sb sb3">&#x1F352;</span></div>
@@ -561,6 +606,7 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
       <div class="plate"></div>
       <div class="knife" id="knife"><i class="hdl"></i><i class="blade"></i></div>
     </div>
+    <div class="diyas" aria-hidden="true"><i class="diya"><span class="dfl"></span></i><i class="diya"><span class="dfl"></span></i><i class="diya"><span class="dfl"></span></i></div>
     <button class="btn" id="blow" type="button">&#x1F4A8; Blow the candles</button>
     <button class="btn alt cutbtn" id="cutbtn" type="button">&#x2702; Cut the cake</button>
     <p class="hand chint" id="chint">close your eyes, make a wish, then tap</p>
@@ -668,7 +714,7 @@ const CONFIG = {
   name: "Vanshika",
   editMode: true,            // true = shows "Add photo" boxes where a photo is missing. Set to false before you send it to her.
   gate: true,                // the opening screens: countdown, password, camera message + surprise question (false = skip them)
-  birthday: "2026-12-12T13:30:00+05:30",   // her birthday: 12:00 am on 16 December India time (IST), whatever time zone her phone is in
+  birthday: "2026-12-10T13:30:00+05:30",   // her birthday: 12:00 am on 16 December India time (IST), whatever time zone her phone is in
   passSalt: "28dea5426889e33b",
   passHash: "4acb51923b0eb04588929a95a2545c6d697bbe8f3e0a435fc48e0bef95ee16dc",   // secret bypass password, stored only as a salted hash. Set passHash to "" to remove the bypass completely before you send it.
   passHint: "",
@@ -1080,6 +1126,23 @@ document.querySelectorAll('.note p').forEach(p=>{
   msg.addEventListener('click',()=>{clearTimeout(done);done=-1;msg.querySelectorAll('.w').forEach(w=>{w.style.animation='none';w.style.opacity=1;w.style.filter='none';w.style.transform='none'});setTimeout(()=>ask.classList.add('ready'),900)});
 })();
 
+// the wish screen: stars, lanterns, marigold garland, bells, falling petals, sprinkles, and the wish line writing itself
+(function(){
+  const c=$('cake'); if(!c) return;
+  const bg=$('cbg'), g=$('garland'), wm=$('wishmsg');
+  for(let i=0;i<46;i++){const d=el('i','stw'),z=rnd(1,3);d.style.cssText=`left:${rnd(0,100)}%;top:${rnd(0,80)}%;width:${z}px;height:${z}px;--d:${rnd(1.5,4)}s;animation-delay:${-rnd(0,4)}s`;bg.append(d)}
+  for(let i=0;i<8;i++){const l=el('i','lan');l.style.cssText=`left:${rnd(3,92)}%;--d:${rnd(14,24)}s;--dl:${-rnd(0,22)}s;--s:${rnd(.7,1.2).toFixed(2)}`;bg.append(l)}
+  const N=15; for(let i=0;i<N;i++){const t=(i+.5)/N,m=el('i','mg');m.style.cssText=`--y:${Math.round(20*Math.sqrt(1-Math.pow(1-2*t,2)))}px;--d:${(-rnd(0,3)).toFixed(2)}s`;g.append(m)}
+  [8,86].forEach(l=>{const b=el('i','bell');b.style.left=l+'%';b.style.animationDelay=(l>50?'-1.2s':'0s');g.append(b)});
+  const pet=el('div','gpet'), PCL=['#ffb703','#ff9a1f','#ffd23f','#ff6a00','#ff8fab'];
+  for(let i=0;i<14;i++){const q=el('i','gp'),w=rnd(8,14);q.style.cssText=`left:${rnd(0,100)}%;width:${w}px;height:${w*1.35}px;background:${PCL[i%5]};animation-duration:${rnd(8,15)}s;animation-delay:${-rnd(0,14)}s`;pet.append(q)}
+  c.prepend(pet);
+  const SPC=['#ff5d8f','#ffd23f','#4aa3d8','#7be0b0','#c08bff','#ffffff'];
+  c.querySelectorAll('.ck').forEach(t=>{for(let i=0;i<16;i++){const s=el('i','spr');s.style.cssText=`left:${rnd(4,94)}%;top:${rnd(34,92)}%;background:${SPC[i%6]};transform:rotate(${rnd(0,180).toFixed(0)}deg)`;t.append(s)}});
+  const cw=$('cakewrap'); for(let i=0;i<12;i++){const s=el('span','spk');s.textContent='\u2726';s.style.cssText=`left:${rnd(-6,96)}%;top:${rnd(-8,86)}%;font-size:${rnd(.9,1.7).toFixed(2)}rem;animation-delay:${-rnd(0,3).toFixed(2)}s;color:${i%2?'#ffe27a':'#fff'}`;cw.append(s)}
+  let t=.9; 'because you have Rohan in your life who will go to every temple for your wish \uD83D\uDE4F'.split(' ').forEach(w=>{const sp=el('span','w'+(/^Rohan/.test(w)?' gold':''));sp.textContent=w;sp.style.setProperty('--t',t.toFixed(2)+'s');t+=.3;wm.append(sp);wm.append(document.createTextNode(' '))});
+})();
+
 // the gate: countdown first. "OPEN IT NOW" only opens from her birthday (or with the bypass password); then the message and the surprise question
 (function(){
   const gate=$('gate');
@@ -1174,6 +1237,8 @@ document.querySelectorAll('.note p').forEach(p=>{
   $('yes').onclick=()=>{scrTo(cakeS);geom();phase=1};
   blow.onclick=()=>{
     if(phase!==1) return; phase=2; geom();
+    $('wishmsg').classList.add('gone');
+    for(let i=0;i<22;i++){const q=el('i','pt');q.textContent=['\u2728','\u2B50','\uD83D\uDCAB','\uD83C\uDF3C'][i%4];const a=rnd(0,Math.PI*2),r=rnd(80,200);q.style.cssText=`top:40%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;--r:${rnd(0,360)}deg;animation-delay:${rnd(0,.25)}s`;cakeS.appendChild(q);setTimeout(()=>q.remove(),1800)}
     cwrap.classList.add('blown'); navigator.vibrate&&navigator.vibrate(30);
     const cd=$('candles');
     for(let i=0;i<8;i++){const pf=el('i','puff');pf.style.cssText=`left:${20+i*8}%;top:${rnd(-6,10)}px;--px:${rnd(-30,30)}px;animation-delay:${rnd(0,.3)}s`;cd.append(pf);setTimeout(()=>pf.remove(),2000)}
