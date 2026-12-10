@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffd1dc">
 <title>Happy Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;700&family=Nunito:wght@700;800&family=Pacifico&family=Patrick+Hand&family=Special+Elite&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{--dv:1vh;--pink:#ff7fb0;--hot:#ee3f86;--deep:#c92a6e;--blush:#ffe3ec;--ink:#5a1a3a;--mint:#bfe8d0;--sun:#ffd84d}
@@ -592,10 +594,10 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 .fm-sq{position:relative;width:min(86vw,46dvh,400px);aspect-ratio:1;padding:8px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 0 1px rgba(233,196,106,.6)}
 .fm-sq .in{position:relative;width:100%;height:100%;overflow:hidden;background:var(--blush)}
 .fm-sq img,.fm-sq video{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;pointer-events:none}
-.fm-slide.cur.k0 .fm-sq img,.fm-slide.cur.k0 .fm-sq video{animation:fmk0 7.5s ease-out forwards}
-.fm-slide.cur.k1 .fm-sq img,.fm-slide.cur.k1 .fm-sq video{animation:fmk1 7.5s ease-out forwards}
-.fm-slide.cur.k2 .fm-sq img,.fm-slide.cur.k2 .fm-sq video{animation:fmk2 7.5s ease-out forwards}
-.fm-slide.cur.k3 .fm-sq img,.fm-slide.cur.k3 .fm-sq video{animation:fmk3 7.5s ease-out forwards}
+.fm-slide.cur.k0 .fm-sq img,.fm-slide.cur.k0 .fm-sq video{animation:fmk0 6.5s ease-out forwards}
+.fm-slide.cur.k1 .fm-sq img,.fm-slide.cur.k1 .fm-sq video{animation:fmk1 6.5s ease-out forwards}
+.fm-slide.cur.k2 .fm-sq img,.fm-slide.cur.k2 .fm-sq video{animation:fmk2 6.5s ease-out forwards}
+.fm-slide.cur.k3 .fm-sq img,.fm-slide.cur.k3 .fm-sq video{animation:fmk3 6.5s ease-out forwards}
 @keyframes fmk0{from{transform:scale(1)}to{transform:scale(1.14)}}
 @keyframes fmk1{from{transform:scale(1.14)}to{transform:scale(1)}}
 @keyframes fmk2{from{transform:scale(1.12) translate(3%,2%)}to{transform:scale(1.12) translate(-3%,-2%)}}
@@ -917,6 +919,7 @@ const CONFIG = {
   tourPauseSec: 1.6,         // how long it rests on each photo
   surpriseMessage: "Thanks for being part of my life, I hope I could keep you forever with me.",   // the message that moves in on the last page
   heroIndex: 0,              // the photo with "Happy Birthday" popping on it (0 = the first photo)
+  filmPhotos: [0,1,2,3,4,5,6,7,8,9,10,11],   // which photos play in the film (0 = first photo). All 12.
   heartPhotos: [],          // (all gallery photos are square now)        // photos shown inside a heart shape
   media: [                   // her 10 photos for the collage board (portrait works best). Photos or videos.
     {src:"photos/p1.png", caption:"my favourite smile", msg:"Yeh smile? Illegal hai yaar \uD83D\uDE0D"},
@@ -925,17 +928,22 @@ const CONFIG = {
     {src:"photos/g4.png", caption:"My Sporty teddy", msg:"Cutiepie alert \uD83D\uDEA8"},
     {src:"photos/g5.png", caption:"pure happiness", msg:"Meri favourite expression \uD83D\uDC96"},
     {src:"photos/g6.jpeg", caption:"you, glowing", msg:"Glow dekho, sunlight jealous hai \u2728"},
-    {src:"photos/g10.jpeg", caption:"happiest birthday \u2665", msg:"Happiest birthday, meri jaan \uD83C\uDF82"}
+    {src:"photos/g7.png", caption:"just because", msg:"Bas aise hi hasti raho"},
+    {src:"photos/g8.jpeg", caption:"my forever favourite", msg:"Sundar, bahut sundar \uD83C\uDF38"},
+    {src:"photos/g9.jpeg", caption:"can\u2019t stop looking", msg:"Nazar na lage \uD83E\uDDFF"},
+    {src:"photos/g10.png", caption:"every little thing", msg:"Tujhe dekhte hi din ban jaata hai \u2600\uFE0F"},
+    {src:"photos/g11.png", caption:"my person", msg:"Tu hai toh sab theek hai \uD83E\uDD0D"},
+    {src:"photos/g12.png", caption:"happiest birthday \u2665", msg:"Happiest birthday, meri jaan \uD83C\uDF82"}
   ]
 };
 if(!CONFIG.editMode) document.body.classList.add('live');
 const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a), el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
 const isVid=m=>m.type==='video'||/\.(mp4|mov|webm|m4v)$/i.test(m.src);
 const withCase=l=>[...new Set(l.flatMap(x=>[x,x.replace(/\.(\w+)$/,m=>m.toUpperCase())]))];
-const cands=src=>{const out=[];[].concat(src).forEach(s=>{const b=s.split('/').pop(),alt=x=>x.replace(/\.jpe?g$/i,m=>/jpeg/i.test(m)?'.jpg':'.jpeg');[s,alt(s),b,alt(b)].forEach(x=>out.indexOf(x)<0&&out.push(x))});return withCase(out)};
+const cands=src=>{const out=[];[].concat(src).forEach(s=>{const b=s.split('/').pop(),vr=x=>{const m=x.match(/^(.*)\.(jpe?g|png)$/i);return m?[x,m[1]+'.jpg',m[1]+'.jpeg',m[1]+'.png']:[x]};[...vr(s),...vr(b)].forEach(x=>out.indexOf(x)<0&&out.push(x))});return withCase(out)};
 function loadImg(box,src,ok){
   const im=el('img'), cs=cands(src); let k=0;
-  im.alt=''; im.draggable=false; box.dataset.src=cs[0];
+  im.alt=''; im.draggable=false; im.decoding='async'; box.dataset.src=cs[0];
   im.onerror=()=>{if(++k<cs.length)im.src=cs[k];else box.classList.add('miss')};
   im.onload=()=>{box.classList.remove('miss');ok&&ok(cs[k])};
   im.src=cs[0]; box.append(im); return im;
@@ -984,7 +992,9 @@ const CP=['#ff5d8f','#ffb703','#4aa3d8','#7be0b0','#c08bff','#ff9a5c'];
 document.querySelectorAll('[data-cut]').forEach(h=>{[...h.dataset.cut].forEach((c,i)=>{if(c===' '){h.append(el('i'));return}const b=el('b');b.textContent=c;b.style.cssText=`--c:${CP[i%6]};--r:${(i*7)%9-4}deg;--t:${i%3===1?'#5a1a3a':'#fff'};--k:${i}`;h.append(b)})});
 [...CONFIG.name].forEach((c,i)=>{const s=el('span');s.textContent=c===' '?'\u00A0':c;s.style.setProperty('--i',i);$('name').append(s)});
 document.title='Happiest Birthday '+CONFIG.name;
-document.querySelectorAll('[data-photo]').forEach(b=>loadImg(b,CONFIG.photos[b.dataset.photo]));
+// load the big photos one after another, so the first screen (video + song) gets the connection first
+const PHD={card:1200,cover:2500,letter:3500,pretty:4500,surprise:6500};
+document.querySelectorAll('[data-photo]').forEach(b=>{const k=b.dataset.photo;setTimeout(()=>loadImg(b,CONFIG.photos[k]),PHD[k]||2000)});
 
 // page 3: a big scrapbook board that glides slowly from one photo to the next (a slow tour). Photos are large, grow and straighten as they reach the middle, and one has "Happy Birthday" popping on it. She can drag the board; the tour resumes a few seconds later. Tap a photo to open it.
 (function(){
@@ -1002,7 +1012,7 @@ document.querySelectorAll('[data-photo]').forEach(b=>loadImg(b,CONFIG.photos[b.d
     if(isHero){const hb=el('div','hb');hb.append(cutG('HAPPY'),cutG('BIRTHDAY'));p.append(hb)}
     canvas.append(p); canvas.append(nt); pols.push({e:p,n:nt,hero:isHero,heart:isHeart,cx:0,cy:0});
     if(isVid(m)){const v=el('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=m.src+'#t=0.1';v.onerror=()=>im.classList.add('miss');im.append(v);const pb=el('span','pb');pb.textContent='\u25B6';im.append(pb);loaded++}
-    else loadImg(im,m.src,ok=>{m.ok=ok;loaded++});
+    else setTimeout(()=>loadImg(im,m.src,ok=>{m.ok=ok;loaded++}),5000+i*500);
   });
   const decs=[];
   ['\uD83C\uDF88','\uD83C\uDF38','\uD83E\uDD8B','\uD83C\uDF80','\uD83C\uDF3B','\u2728','\uD83E\uDDF8','\uD83C\uDF37'].forEach((t,k)=>{const e=el('span','stk');e.textContent=t;e.style.setProperty('--s','3.4rem');e.style.zIndex=1;canvas.append(e);decs.push({e,kind:'stk',k})});
@@ -1085,7 +1095,7 @@ document.querySelectorAll('[data-photo]').forEach(b=>loadImg(b,CONFIG.photos[b.d
   const gpet=$('gpet'), GP=['#ff8fab','#ffc2d1','#ffffff','#ffd23f','#ff5d8f'];
   for(let i=0;i<12;i++){const q=el('i','gp'),w=rnd(9,16);q.style.cssText=`left:${rnd(0,100)}%;width:${w}px;height:${w*1.35}px;background:${GP[i%5]};animation-duration:${rnd(9,16)}s;animation-delay:${-rnd(0,14)}s`;gpet.append(q)}
   // if no photo could be found, tell you (only while editMode is true)
-  setTimeout(()=>{if(CONFIG.editMode&&!loaded)hint.textContent='\u26A0 no gallery photos found: upload g1.jpg \u2026 g10.jpg to the photos folder'},7000);
+  setTimeout(()=>{if(CONFIG.editMode&&!loaded)hint.textContent='\u26A0 no gallery photos found: check the names in the photos folder'},25000);
 })();
 
 // full-screen viewer for photos and videos
@@ -1164,11 +1174,11 @@ $('surx').onclick=()=>sur.classList.remove('show');
 // cinema mode: curtains + countdown, title card, one photo at a time with slow zoom and typed subtitles, end credits, then the scrapbook board
 (function(){
   const film=$('film'), stage=$('fmStage'), prog=$('fmProg'); if(!film) return;
-  const media=CONFIG.media; let slides=[], scenes=[], idx=0, elapsed=0, running=false, paused=false, raf=0, last=0, opener='pretty', lastN=-1, built=false;
+  const media=CONFIG.media, FM=(CONFIG.filmPhotos||media.map((m,i)=>i)).map(i=>media[i]).filter(Boolean); let slides=[], scenes=[], idx=0, elapsed=0, running=false, paused=false, raf=0, last=0, opener='pretty', lastN=-1, built=false;
   const pad=n=>String(n).padStart(2,'0');
   function build(){
     if(built) return; built=true;
-    media.forEach((m,i)=>{
+    FM.forEach((m,i)=>{
       const sl=el('div','fm-slide k'+(i%4)), bg=el('div','fm-bg'), lb=el('p','fm-lbl'), sq=el('div','fm-sq'), inn=el('div','in'), sb=el('p','fm-sub'), tx=el('span'), cu=el('i');
       lb.textContent='SCENE '+pad(i+1)+(m.caption?'  \u00B7  '+m.caption:''); cu.textContent='|'; sb.append(tx,cu); sq.append(inn);
       if(isVid(m)){const v=el('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='metadata';v.src=m.src;v.onerror=()=>inn.classList.add('miss');inn.append(v);bg.style.background='#2a1038'}
@@ -1176,7 +1186,7 @@ $('surx').onclick=()=>sur.classList.remove('show');
       sl.append(bg,lb,sq,sb); stage.append(sl);
       slides.push({e:sl,vid:isVid(m)?inn.querySelector('video'):null,tx,chars:[...(m.msg||m.caption||'')]});
     });
-    scenes=[{k:'count',d:3400},{k:'title',d:5200}].concat(media.map((m,i)=>({k:'photo',i,d:7000})),[{k:'credits',d:12500},{k:'end',d:Infinity}]);
+    scenes=[{k:'count',d:3400},{k:'title',d:5200}].concat(FM.map((m,i)=>({k:'photo',i,d:6000})),[{k:'credits',d:12500},{k:'end',d:Infinity}]);
   }
   let curSlide=-1;
   function showSlide(j){
