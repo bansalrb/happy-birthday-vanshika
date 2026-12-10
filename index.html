@@ -149,18 +149,6 @@ body:not(.live) .cam .win.vmiss::after{content:"video not found";position:absolu
 .garden span:nth-child(even){font-size:clamp(1.8rem,9vw,2.8rem)}
 @keyframes bloom{from{transform:scale(0) translateY(40px)}}
 @keyframes sway{50%{transform:rotate(5deg)}}
-/* voice pill */
-#voice{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2.3rem);display:flex;justify-content:center;z-index:6;transition:.35s;pointer-events:none}
-#voice.off{opacity:0;transform:translateY(14px);visibility:hidden}
-#vbtn{pointer-events:auto;position:relative;overflow:hidden;border:3px solid var(--pink);border-radius:999px;padding:.4rem 1.2rem;font:700 1.3rem 'Caveat',cursive;display:flex;align-items:center;gap:.6rem;background:#fff;color:var(--deep);box-shadow:0 5px 0 var(--deep);cursor:pointer;min-height:46px}
-#vbtn::before{content:"";position:absolute;inset:0;width:var(--p,0%);background:rgba(255,127,176,.35);transition:width .25s linear}
-#vbtn>*{position:relative}
-.eq{display:none;gap:2px;align-items:flex-end;height:16px}
-#vbtn.playing .eq{display:flex}
-.eq i{width:3px;height:100%;background:var(--deep);border-radius:2px;transform-origin:bottom;animation:eq .8s ease-in-out infinite}
-.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
-@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
-#vbtn.err{background:#ffe0e0}
 /* full-screen photo viewer */
 #lb{position:fixed;inset:0;z-index:30;background:rgba(70,10,40,.94);display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 3.4rem) 1rem calc(env(safe-area-inset-bottom,0px) + 2.4rem)}
 #lb.open{display:flex}
@@ -437,6 +425,45 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 @keyframes shn2{to{transform:translateX(120%)}}
 .gxf{position:absolute;left:0;top:0;z-index:8;pointer-events:none;will-change:transform}
 .gxf span{position:absolute;opacity:.85;filter:drop-shadow(0 3px 4px rgba(120,30,70,.3))}
+/* cake: blow the candles, then drag the knife down to cut the cake */
+.ctitle{font-size:clamp(1.7rem,8.6vw,2.4rem);line-height:1.05;color:var(--hot);-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 3px 0 rgba(201,42,110,.35);text-align:center}
+.cakewrap{position:relative;width:min(78vw,320px);height:min(44dvh,300px);margin-top:1.4rem}
+.cake{position:absolute;left:4%;right:4%;bottom:14px;top:0}
+.ck{position:absolute}
+.ck::before{content:"";position:absolute;left:0;right:0;top:-6px;height:22px;background:radial-gradient(circle at 10px 0,#fff 11px,transparent 12px) 0 0/22px 22px repeat-x}
+.ck.bot{left:0;right:0;bottom:0;height:50%;background:linear-gradient(#ff9cc4,#ff6fa8);border-radius:14px 14px 10px 10px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.ck.top{left:15%;right:15%;bottom:50%;height:28%;background:linear-gradient(#fff3d6,#ffd9a0);border-radius:14px 14px 4px 4px}
+.sb{position:absolute;top:-1.1rem;font-size:1.5rem;line-height:1;z-index:2}
+.sb1{left:8%}.sb2{left:44%}.sb3{right:8%}
+.candles{position:absolute;left:0;right:0;bottom:calc(100% + 4px);display:flex;justify-content:center;gap:.6rem;z-index:3}
+.cnd{position:relative;display:flex;flex-direction:column;align-items:center}
+.cnd b{font:700 3.3rem/1 'Fredoka',sans-serif;-webkit-text-stroke:6px #fff;paint-order:stroke fill;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.cnd b.n2{color:#ff5d8f}.cnd b.n4{color:#4aa3d8}
+.flm{display:block;width:14px;height:24px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff3a0,#ffb703 55%,#ff5d2a);box-shadow:0 0 14px 5px rgba(255,190,60,.7);animation:flick .18s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes flick{from{transform:scaleY(1) translateX(-1px)}to{transform:scaleY(1.15) translateX(1px)}}
+.cakewrap.blown .flm{animation:none;opacity:0;transition:opacity .25s}
+.puff{position:absolute;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.85);filter:blur(3px);animation:puff 1.5s ease-out forwards}
+@keyframes puff{to{transform:translate(var(--px),-70px) scale(2.4);opacity:0}}
+.plate{position:absolute;left:-6%;right:-6%;bottom:0;height:28px;border-radius:50%;background:radial-gradient(#fff,#e6d6df);box-shadow:0 8px 14px rgba(0,0,0,.25);z-index:-1}
+.cutline{position:absolute;left:50%;top:0;width:3px;margin-left:-1.5px;height:0;opacity:0;background:rgba(90,26,58,.6);z-index:2;border-radius:2px}
+.cutface{position:absolute;left:50%;bottom:14px;top:22%;width:0;margin-left:0;background:linear-gradient(90deg,#ffe9c2,#ffd49b,#ffe9c2);border-radius:3px;transition:width .5s,margin-left .5s;z-index:0}
+.cakewrap.cutdone .cutface{width:24px;margin-left:-12px}
+.cakewrap.cutdone .cutline{opacity:0}
+.cake.half{transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+.cake.hl{clip-path:inset(0 50% 0 0)}
+.cake.hr{clip-path:inset(0 0 0 50%)}
+.cakewrap.cutdone .cake.hl{transform:translateX(-13px) rotate(-1.5deg)}
+.cakewrap.cutdone .cake.hr{transform:translateX(13px) rotate(1.5deg)}
+.knife{position:absolute;left:50%;top:-40px;width:36px;height:120px;margin-left:-18px;z-index:5;display:none;touch-action:none;cursor:grab;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.knife.show{display:block;animation:knin .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes knin{from{transform:translateY(-60px);opacity:0}}
+.knife.grab{cursor:grabbing}
+.knife .hdl{position:absolute;top:0;left:7px;right:7px;height:40px;border-radius:10px;background:linear-gradient(#ff7fb0,#c92a6e)}
+.knife .blade{position:absolute;top:36px;left:3px;right:3px;bottom:0;background:linear-gradient(90deg,#f6f6fa,#b6bac8);clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)}
+#blow.gone{display:none}
+.cutbtn{display:none}
+.cutbtn.show{display:inline-block}
+.chint{font-size:1.4rem;color:var(--deep);text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.msg .w,.sur .sw{opacity:1!important}}
 </style>
 </head>
@@ -473,6 +500,22 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
         <p class="hand vol off" id="vol">🔊 turn your volume up</p>
       </div>
     </div>
+  </div>
+  <div class="scr hide" id="cake">
+    <p class="ctitle fd" id="ctitle">Make a wish, Vanshika ✨</p>
+    <div class="cakewrap" id="cakewrap">
+      <div class="cake" id="cakeEl">
+        <div class="ck top"><div class="candles" id="candles"><span class="cnd"><i class="flm"></i><b class="n2">2</b></span><span class="cnd"><i class="flm"></i><b class="n4">4</b></span></div><span class="sb sb1">🍓</span><span class="sb sb2">🍓</span><span class="sb sb3">🍒</span></div>
+        <div class="ck bot"></div>
+      </div>
+      <div class="cutface" id="cutface"></div>
+      <div class="cutline" id="cutline"></div>
+      <div class="plate"></div>
+      <div class="knife" id="knife"><i class="hdl"></i><i class="blade"></i></div>
+    </div>
+    <button class="btn" id="blow" type="button">💨 Blow the candles</button>
+    <button class="btn alt cutbtn" id="cutbtn" type="button">✂ Cut the cake</button>
+    <p class="hand chint" id="chint">close your eyes, make a wish, then tap</p>
   </div>
   <div class="scr hide" id="nope">
     <div class="cat">😾</div>
@@ -556,7 +599,6 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
   <p class="surmsg" id="surmsg"></p>
 </div>
 <div id="lb" role="dialog" aria-label="Photo viewer"><button class="lbx" aria-label="Close">×</button><span class="lbi"></span><button class="lbp" aria-label="Previous">‹</button><button class="lbn" aria-label="Next">›</button><div class="lbm"></div><p class="lbc hand"></p></div>
-<div id="voice" class="off"><button id="vbtn" type="button"><span class="vic">▶</span><span class="vtx">Play this voice note</span><span class="eq"><i></i><i></i><i></i><i></i></span></button></div>
 <div id="dots"></div>
 
 <script>
@@ -573,10 +615,6 @@ const CONFIG = {
     surprise: ["surprise.jpg","photos/surprise.jpg","surprise.png","photos/surprise.png","1.png","photos/1.png"],   // the photo that comes out when she opens the surprise (falls back to the first-page photo)
     card:   ["cardphoto.png","photos/cardphoto.png"],     // the photo on the screen before the surprise question
     letter: ["2.jpeg","photos/2.jpeg","car.jpeg","photos/car.jpeg"]  // page 2: the square photo in the letter (uses 2.jpeg, or car.jpeg if there is no 2.jpeg)
-  },
-  voiceFolder: "voice/",     // voice notes: voice/<page>.mp3 or .m4a  (cover, letter, anger, numbers, letters, end)
-  voiceFiles: {              // pages with their own file name (tries each in order)
-    gallery: ["voicenote.mp3","voicenote.m4a","voice/voicenote.mp3","voice/voicenote.m4a"]
   },
   intro: [                   // the message that writes itself on the first screen, one line per entry
     "Hi Vanshika,",
@@ -770,7 +808,7 @@ function openLb(i){
   const n=CONFIG.media.length; li=(i+n)%n; const m=CONFIG.media[li], v=isVid(m);
   lbm.innerHTML='';
   const e=el(v?'video':'img');
-  if(v){e.controls=true;e.playsInline=true;e.autoplay=true;audio.pause();e.onplay=()=>duck(true);e.onpause=e.onended=()=>duck(false)}else e.alt='A memory of us';
+  if(v){e.controls=true;e.playsInline=true;e.autoplay=true;e.onplay=()=>duck(true);e.onpause=e.onended=()=>duck(false)}else e.alt='A memory of us';
   e.onerror=()=>{lbm.textContent='Add '+m.src}; e.src=m.ok||m.src; lbm.appendChild(e);
   lbc.textContent=m.caption||''; lbi.textContent=(li+1)+' / '+n; lb.classList.add('open');
 }
@@ -798,39 +836,11 @@ document.querySelectorAll('.gback').forEach(b=>b.onclick=()=>go(-1));
 addEventListener('keydown',e=>{if(lb.classList.contains('open'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('flip')));
 
-// voice notes: the page id decides the file (voice/cover.mp3 ...); the gallery page uses voicenote.mp3
-const vbar=$('voice'), vbtn=$('vbtn'), vtx=vbtn.querySelector('.vtx'), vic=vbtn.querySelector('.vic');
-const audio=new Audio(); let cur=null, tok=0, quiet=false;
-const setIdle=()=>{vbtn.classList.remove('playing','err');vtx.textContent='Play this voice note';vic.textContent='▶';vbtn.style.setProperty('--p','0%')};
-async function findVoice(id){
-  const own=(CONFIG.voiceFiles&&CONFIG.voiceFiles[id])||[];
-  const list=withCase([...own,...['mp3','m4a'].map(x=>`${CONFIG.voiceFolder}${id}.${x}`)]);
-  for(const src of list){
-    try{const r=await fetch(src,{method:'HEAD'});if(r.ok)return src}
-    catch(e){if(location.protocol==='file:')return src}
-  }
-  return null;
-}
-async function voiceFor(page){
-  const t=++tok;
-  if(!audio.paused) quiet=true;
-  audio.pause(); audio.removeAttribute('src'); cur=null;
-  vbar.classList.add('off'); setIdle();
-  const src=await findVoice(page.id);
-  if(t!==tok||!src) return;
-  cur=src; audio.src=src; vbar.classList.remove('off');
-}
-vbtn.onclick=()=>{if(!cur)return; audio.paused?audio.play().catch(()=>{}):audio.pause()};
-audio.onplay=()=>{duck(true);vbtn.classList.add('playing');vtx.textContent='Playing… tap to pause';vic.textContent='❚❚'};
-audio.onpause=()=>{duck(false);if(quiet){quiet=false;return} if(audio.ended)return; vbtn.classList.remove('playing');vtx.textContent='Paused, tap to resume';vic.textContent='▶'};
-audio.onended=()=>{setIdle();duck(false)};
-audio.ontimeupdate=()=>{if(audio.duration)vbtn.style.setProperty('--p',(audio.currentTime/audio.duration*100)+'%')};
-audio.onerror=()=>{if(cur){vbtn.classList.add('err');vtx.textContent='Voice note not found'}};
 const io=new IntersectionObserver(es=>es.forEach(e=>{
   const i=pages.indexOf(e.target);
   e.target.classList.toggle('on',e.isIntersecting);
   if(!e.isIntersecting) e.target.querySelectorAll('video').forEach(v=>v.pause());
-  if(e.isIntersecting){dot.forEach((d,j)=>d.classList.toggle('on',j===i));voiceFor(e.target)}
+  if(e.isIntersecting){dot.forEach((d,j)=>d.classList.toggle('on',j===i))}
 }),{root:book,threshold:.6});
 pages.forEach(p=>io.observe(p));
 
@@ -999,8 +1009,8 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
 (function(){
   const gate=$('gate');
   if(!CONFIG.gate){gate.remove();return}
-  const tmr=$('tmr'), ask=$('ask'), nope=$('nope'); let no=0;
-  const scrTo=s=>[tmr,ask,nope].forEach(x=>x.classList.toggle('hide',x!==s));
+  const tmr=$('tmr'), ask=$('ask'), nope=$('nope'), cakeS=$('cake'); let no=0;
+  const scrTo=s=>[tmr,ask,nope,cakeS].forEach(x=>x.classList.toggle('hide',x!==s));
   // live countdown to her birthday
   const target=new Date(CONFIG.birthday||'2026-12-16T00:00:00').getTime();
   const label=new Date(target).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
@@ -1053,12 +1063,45 @@ document.querySelectorAll('.paper').forEach(pp=>pp.addEventListener('click',()=>
   }
   $('mgo').onclick=tryPw; bpw.addEventListener('keydown',e=>{if(e.key==='Enter')tryPw()});
   // the surprise question
-  $('yes').onclick=()=>finish();
   $('no').onclick=()=>{no++;scrTo(nope)};
   $('back').onclick=()=>{scrTo(ask);$('yes').style.setProperty('--s',Math.min(1.5,1+no*.14));$('no').style.setProperty('--s',Math.max(.6,1-no*.1))};
   const fe=['🌸','💖','🎀','✨','🌻','🦋','💌','🧸'];
   for(let i=0;i<14;i++){const f=el('span','fl');f.textContent=fe[i%fe.length];f.style.cssText=`left:${rnd(0,95)}%;font-size:${rnd(1.2,2.4)}rem;animation-duration:${rnd(9,17)}s;animation-delay:${-rnd(0,15)}s;opacity:.75`;gate.prepend(f)}
-  // YES: the gate lifts and the Happy Birthday page begins with the crackers
+  // cake: blow the candles, then drag the knife down across the cake (or tap the knife / the button) to cut it
+  const cwrap=$('cakewrap'), cakeEl=$('cakeEl'), cline=$('cutline'), knife=$('knife'), ctitle=$('ctitle'), chint=$('chint'), blow=$('blow'), cutBtn=$('cutbtn');
+  let phase=0, kt=-40, kmax=0, ky0=0, kt0=0, kdrag=false, kmoved=0; const KH=120;
+  function geom(){const h=cwrap.clientHeight||300;kmax=h-14-KH+4;return h}
+  function setKnife(t){kt=Math.max(-40,Math.min(kmax,t));knife.style.top=kt+'px';const tip=Math.min(kt+KH,(cwrap.clientHeight||300)-14);cline.style.height=Math.max(0,tip)+'px';cline.style.opacity=tip>4?1:0}
+  $('yes').onclick=()=>{scrTo(cakeS);geom();phase=1};
+  blow.onclick=()=>{
+    if(phase!==1) return; phase=2; geom();
+    cwrap.classList.add('blown'); navigator.vibrate&&navigator.vibrate(30);
+    const cd=$('candles');
+    for(let i=0;i<8;i++){const pf=el('i','puff');pf.style.cssText=`left:${20+i*8}%;top:${rnd(-6,10)}px;--px:${rnd(-30,30)}px;animation-delay:${rnd(0,.3)}s`;cd.append(pf);setTimeout(()=>pf.remove(),2000)}
+    ctitle.textContent='Now cut your cake 🍰'; blow.classList.add('gone');
+    knife.classList.add('show'); setKnife(-40);
+    chint.textContent='drag the knife down ↓ across the cake';
+    setTimeout(()=>{if(phase===2)cutBtn.classList.add('show')},8000);
+  };
+  knife.addEventListener('pointerdown',e=>{if(phase!==2)return;kdrag=true;ky0=e.clientY;kt0=kt;kmoved=0;knife.setPointerCapture(e.pointerId);knife.classList.add('grab');knife.style.transition='';cline.style.transition=''});
+  knife.addEventListener('pointermove',e=>{if(!kdrag)return;kmoved=Math.max(kmoved,Math.abs(e.clientY-ky0));setKnife(kt0+(e.clientY-ky0));if(kt>=kmax-6){kdrag=false;cutDone()}});
+  const kend=()=>{if(!kdrag)return;kdrag=false;knife.classList.remove('grab');if(phase!==2)return;if(kmoved<6){autoCut();return}knife.style.transition='top .35s';setKnife(-40);setTimeout(()=>{knife.style.transition=''},400)};
+  knife.addEventListener('pointerup',kend); knife.addEventListener('pointercancel',kend);
+  function autoCut(){if(phase!==2)return;knife.style.transition='top .9s ease-in-out';cline.style.transition='height .9s ease-in-out';setKnife(kmax);setTimeout(cutDone,950)}
+  cutBtn.onclick=autoCut;
+  function cutDone(){
+    if(phase!==2) return; phase=3; navigator.vibrate&&navigator.vibrate([40,30,60]);
+    const L=cakeEl.cloneNode(true), R=cakeEl.cloneNode(true);
+    L.className='cake half hl'; R.className='cake half hr'; L.removeAttribute&&L.removeAttribute('id'); R.removeAttribute&&R.removeAttribute('id');
+    cakeEl.style.visibility='hidden'; cwrap.append(L,R); void cwrap.offsetWidth; cwrap.classList.add('cutdone');
+    cutBtn.classList.remove('show'); chint.textContent='';
+    ctitle.textContent='Happy Birthday, Vanshika! 🎂';
+    const em=['✨','💖','🎉','🍰','🌸','🎊','⭐'];
+    for(let i=0;i<48;i++){const q=el('i','pt');q.textContent=em[i%em.length];const a=rnd(0,Math.PI*2),r=rnd(90,220);q.style.cssText=`top:46%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;--r:${rnd(0,360)}deg;animation-delay:${rnd(0,.3)}s`;cakeS.appendChild(q)}
+    setTimeout(()=>knife.classList.remove('show'),500);
+    setTimeout(finish,2800);
+  }
+  // after the cake: the gate lifts and the Happy Birthday page begins with the crackers
   function finish(){
     gate.classList.add('leave');
     const c=$('cover');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');
