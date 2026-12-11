@@ -1005,7 +1005,7 @@ const CONFIG = {
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   introTotalSec: 10,         // the message screen finishes writing itself and the surprise question appears at about this many seconds (match it to song3's length)
-  songGallery: ["gallery.mpeg","gallery.mp3","gallery.m4a"],   // when she taps "Play the gallery": song.mpeg fades out at once, gallery.mpeg starts 5 seconds later and plays ONCE; when it ends, song.mpeg starts again from the beginning
+  songGallery: ["gallery.mpeg","gallery.mp3","gallery.m4a"],   // when she taps "Play the gallery": song.mpeg fades out at once, gallery.mpeg starts 7 seconds later and plays ONCE; when it ends, song.mpeg starts again from the beginning
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   tourSpeed: 150,            // how fast the gallery glides from photo to photo (pixels per second; bigger = faster)
   tourPauseSec: 1.6,         // how long it rests on each photo
@@ -1376,10 +1376,10 @@ $('surx').onclick=()=>sur.classList.remove('show');
   }),{root:book,threshold:.6}).observe(pg);
 })();
 
-// gallery song: the moment she taps "Play the gallery", song.mpeg fades out; 5 seconds later gallery.mpeg plays once; when it ends, song.mpeg starts again from the beginning
+// gallery song: the moment she taps "Play the gallery", song.mpeg fades out; 7 seconds later gallery.mpeg plays once (7 seconds later); when it ends, song.mpeg starts again from the beginning
 const bgmG=new Audio(); bgmG.loop=false; bgmG.preload='none'; bgmG.volume=vol;
 const gList=withCase(CONFIG.songGallery||[]); let gk=0, gPrep=false, gPlaying=false, gReal=false, gHidden=false, gTimer=0;
-const GALLERY_DELAY=5000;
+const GALLERY_DELAY=7000;
 function prepGallerySong(){ if(gPrep||!gList.length) return; gPrep=true; bgmG.preload='auto'; bgmG.src=gList[0]; if(bgmG.load) bgmG.load(); }
 window.prepGallerySong=prepGallerySong;
 function fadeOutBgm(){
@@ -1403,9 +1403,11 @@ window.startGallerySong=()=>{
   bgmG.muted=true; const p=bgmG.play(), done=()=>{if(!gReal){try{bgmG.pause();bgmG.currentTime=0}catch(e){}} bgmG.muted=false};
   if(p&&p.then) p.then(done).catch(()=>{bgmG.muted=false}); else done();
   clearTimeout(gTimer);
-  gTimer=setTimeout(()=>{gReal=true; bgmG.muted=false; try{bgmG.currentTime=0}catch(e){} bgmG.play().catch(()=>{gPlaying=false;gReal=false;resumeBgm()})},GALLERY_DELAY);
+  gTimer=setTimeout(()=>{gReal=true; bgmG.muted=false; try{bgmG.currentTime=0}catch(e){} bgmG.play().catch(()=>{mHint(true)})},GALLERY_DELAY);
 };
 bgmG.addEventListener('ended',()=>{ gPlaying=false; gReal=false; resumeBgm(); });
+bgmG.addEventListener('playing',()=>{ if(gReal) mHint(false); });
+['pointerup','click','touchend'].forEach(t=>addEventListener(t,()=>{ if(gPlaying&&gReal&&bgmG.paused&&!bgmG.ended&&!document.hidden) bgmG.play().catch(()=>{}); },true));
 document.addEventListener('visibilitychange',()=>{
   if(!gReal) return;
   if(document.hidden){if(!bgmG.paused){bgmG.pause();gHidden=true}}
