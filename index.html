@@ -594,10 +594,10 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 .fm-sq{position:relative;width:min(86vw,46dvh,400px);aspect-ratio:1;padding:8px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 0 1px rgba(233,196,106,.6)}
 .fm-sq .in{position:relative;width:100%;height:100%;overflow:hidden;background:var(--blush)}
 .fm-sq img,.fm-sq video{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;pointer-events:none}
-.fm-slide.cur.k0 .fm-sq img,.fm-slide.cur.k0 .fm-sq video{animation:fmk0 6.5s ease-out forwards}
-.fm-slide.cur.k1 .fm-sq img,.fm-slide.cur.k1 .fm-sq video{animation:fmk1 6.5s ease-out forwards}
-.fm-slide.cur.k2 .fm-sq img,.fm-slide.cur.k2 .fm-sq video{animation:fmk2 6.5s ease-out forwards}
-.fm-slide.cur.k3 .fm-sq img,.fm-slide.cur.k3 .fm-sq video{animation:fmk3 6.5s ease-out forwards}
+.fm-slide.cur.k0 .fm-sq img,.fm-slide.cur.k0 .fm-sq video{animation:fmk0 5.5s ease-out forwards}
+.fm-slide.cur.k1 .fm-sq img,.fm-slide.cur.k1 .fm-sq video{animation:fmk1 5.5s ease-out forwards}
+.fm-slide.cur.k2 .fm-sq img,.fm-slide.cur.k2 .fm-sq video{animation:fmk2 5.5s ease-out forwards}
+.fm-slide.cur.k3 .fm-sq img,.fm-slide.cur.k3 .fm-sq video{animation:fmk3 5.5s ease-out forwards}
 @keyframes fmk0{from{transform:scale(1)}to{transform:scale(1.14)}}
 @keyframes fmk1{from{transform:scale(1.14)}to{transform:scale(1)}}
 @keyframes fmk2{from{transform:scale(1.12) translate(3%,2%)}to{transform:scale(1.12) translate(-3%,-2%)}}
@@ -770,6 +770,11 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 @keyframes mirglow{0%,100%{box-shadow:0 12px 26px rgba(120,30,70,.35),inset 0 0 0 3px rgba(255,255,255,.6),0 0 0 rgba(255,214,120,0)}50%{box-shadow:0 12px 26px rgba(120,30,70,.35),inset 0 0 0 3px rgba(255,255,255,.6),0 0 42px rgba(255,214,120,.85)}}
 #pretty.on .note{animation:slideup .9s cubic-bezier(.2,.9,.3,1) .6s backwards}
 #pretty.on .nxt{animation:fadeup 1s 3.4s backwards}
+
+/* last card: bigger photo */
+.hcard .surpl{width:min(66vw,260px)}
+.hcard .surmsg{font-size:1.55rem}
+@media (max-height:640px){.hcard .surpl{width:min(52vw,200px)}.hcard .surmsg{font-size:1.4rem}}
 </style>
 </head>
 <body>
@@ -987,7 +992,12 @@ const CONFIG = {
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   tourSpeed: 150,            // how fast the gallery glides from photo to photo (pixels per second; bigger = faster)
   tourPauseSec: 1.6,         // how long it rests on each photo
-  surpriseLetter: ["Vanshika,", "Thanks for being part of my life, I hope I could keep you forever with me."],   // the handwritten card on the last page: one entry per paragraph (the first one ending in a comma is the greeting). Send me your letter and I will put it here.
+  surpriseLetter: [
+    "Yele vanshika,",
+    "a Photo in the dress you liked. My taunts, teri care karna, tujhe tang karna, questions karna befaltu ke are your Gifts which i can give to you.",
+    "I hope agli life mai life ke start ke tere sath rahu - is life mai to tujhe chutiyon ko time dena hai kyuki \uD83D\uDE02 - Hope God writes you in my life.",
+    "Happy Birthday To You. Smile yaar.."
+  ],   // the handwritten card on the last page: one entry per paragraph (the first one ending in a comma is the greeting)
   surpriseMessage: "Thanks for being part of my life, I hope I could keep you forever with me.",   // the message that moves in on the last page
   heroIndex: 0,              // the photo with "Happy Birthday" popping on it (0 = the first photo)
   filmPhotos: [0,1,2,3,4,5,6,7,8,9,10,11],   // which photos play in the film (0 = first photo). All 12.
@@ -1238,10 +1248,24 @@ function showSurprise(){
   const paras=(CONFIG.surpriseLetter&&CONFIG.surpriseLetter.length)?CONFIG.surpriseLetter:[CONFIG.surpriseMessage||'']; let wn=0;
   paras.forEach((ptxt,pi)=>{
     const d=el('span','sp'+(pi===0&&paras.length>1&&/[,:]\s*$/.test(ptxt)?' gr':''));
-    ptxt.split(/\s+/).filter(Boolean).forEach(w=>{const sp=el('span','sw');sp.textContent=w;sp.style.animationDelay=(1.3+wn*.15).toFixed(2)+'s';if(/^forever/i.test(w))sp.classList.add('fv');d.append(sp);d.append(document.createTextNode(' '));wn++});
+    ptxt.split(/\s+/).filter(Boolean).forEach(w=>{const sp=el('span','sw');sp.textContent=w;sp.style.animationDelay=(1.3+wn*.15).toFixed(2)+'s';if(/^(forever|gifts?)$/i.test(w.replace(/[^a-z]/gi,'')))sp.classList.add('fv');d.append(sp);d.append(document.createTextNode(' '));wn++});
     surmsg.append(d);
   });
   $('sursign').style.setProperty('--sd',(1.3+wn*.15+.5).toFixed(2)+'s');
+  // the card scrolls by itself so the line being written stays in view (touch the card to scroll on your own)
+  const card=surmsg.closest('.hcard');
+  if(card){
+    card.scrollTop=0; clearInterval(window.__sc);
+    const ws=[...surmsg.querySelectorAll('.sw')], t0=performance.now(), stop=()=>clearInterval(window.__sc);
+    card.addEventListener('pointerdown',stop,{once:true});
+    window.__sc=setInterval(()=>{
+      const k=Math.floor(((performance.now()-t0)/1000-1.3)/.15);
+      if(k>=ws.length+3){card.scrollTo({top:card.scrollHeight,behavior:'smooth'});stop();return}
+      const w=ws[Math.max(0,Math.min(ws.length-1,k))]; if(!w) return;
+      const y=w.getBoundingClientRect().top-card.getBoundingClientRect().top+card.scrollTop, target=y-card.clientHeight*.55;
+      if(target>card.scrollTop+4) card.scrollTo({top:target,behavior:'smooth'});
+    },450);
+  }
   sur.classList.remove('show'); void sur.offsetWidth; sur.classList.add('show');
   for(let i=0;i<30;i++){const q=el('i','pp');q.textContent=['\u2728','\ud83d\udc96','\ud83c\udf38','\u2b50'][i%4];const a=rnd(0,Math.PI*2),d=rnd(90,230);q.style.cssText=`left:50%;top:36%;font-size:${rnd(1.1,2).toFixed(2)}rem;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${rnd(0,360).toFixed(0)}deg;z-index:2`;sur.append(q);setTimeout(()=>q.remove(),1400)}
   for(let i=0;i<14;i++){const h=el('span','fl');h.textContent=i%3?'\uD83D\uDC96':'\uD83C\uDF38';h.style.cssText=`left:${rnd(0,95)}%;font-size:${rnd(1.2,2.4)}rem;animation-duration:${rnd(6,11)}s;animation-delay:${rnd(0,5)}s;z-index:1`;sur.append(h);setTimeout(()=>h.remove(),17000)}
@@ -1263,7 +1287,7 @@ $('surx').onclick=()=>sur.classList.remove('show');
       sl.append(bg,lb,sq,sb); stage.append(sl);
       slides.push({e:sl,vid:isVid(m)?inn.querySelector('video'):null,tx,chars:[...(m.msg||m.caption||'')]});
     });
-    scenes=[{k:'count',d:3400},{k:'title',d:5200}].concat(FM.map((m,i)=>({k:'photo',i,d:6000})),[{k:'credits',d:12500},{k:'end',d:Infinity}]);
+    scenes=[{k:'count',d:3400},{k:'title',d:5200}].concat(FM.map((m,i)=>({k:'photo',i,d:5000})),[{k:'credits',d:12500},{k:'end',d:Infinity}]);
   }
   let curSlide=-1;
   function showSlide(j){
@@ -1282,7 +1306,7 @@ $('surx').onclick=()=>sur.classList.remove('show');
     raf=requestAnimationFrame(loop); const dt=Math.min(100,t-last); last=t;
     if(!running||paused) return; elapsed+=dt; const sc=scenes[idx];
     if(sc.k==='count'&&elapsed>3250&&!film.classList.contains('open-c')) film.classList.add('open-c');
-    if(sc.k==='photo'&&curSlide>=0){const o=slides[curSlide], n=Math.min(o.chars.length,Math.floor(Math.max(0,elapsed-1000)/55)); if(n!==lastN){lastN=n;o.tx.textContent=o.chars.slice(0,n).join('')}}
+    if(sc.k==='photo'&&curSlide>=0){const o=slides[curSlide], n=Math.min(o.chars.length,Math.floor(Math.max(0,elapsed-900)/45)); if(n!==lastN){lastN=n;o.tx.textContent=o.chars.slice(0,n).join('')}}
     if(elapsed>=sc.d) enter(idx+1);
   }
   function open(from){
