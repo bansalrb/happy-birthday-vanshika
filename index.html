@@ -984,7 +984,7 @@ const CONFIG = {
   gate: true,                // the opening screens: countdown, password, camera message + surprise question (false = skip them)
   birthday: "2026-12-16T00:00:00+05:30",   // her birthday: 12:00 am on 16 December India time (IST), whatever time zone her phone is in
   passSalt: "28dea5426889e33b",
-  passHash: "2433fd290485da2e78db2303ba20fd0c637270d5f13e3f883051436557e39bc2",   // secret bypass password, stored only as a salted hash. Set passHash to "" to remove the bypass completely before you send it.
+  passHash: "e6f0f11c3a37cfaae570ea94f492c47163ada3fcbe79d0a5a515f7f2306af50d",   // secret bypass password, stored only as a salted hash. Set passHash to "" to remove the bypass completely before you send it.
   passHint: "",
   photos: {                  // single photos (the page also tries .jpg/.jpeg and the photos/ folder by itself)
     cover:  ["1.png","photos/1.png"],       // first page and the camera on the surprise screen
@@ -1005,7 +1005,7 @@ const CONFIG = {
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   introTotalSec: 10,         // the message screen finishes writing itself and the surprise question appears at about this many seconds (match it to song3's length)
-  songGallery: ["gallery.mpeg","gallery.mp3","gallery.m4a"],   // plays ONCE when she taps "Play the gallery" (song.mpeg pauses); when it ends, song.mpeg starts again from the beginning
+  songGallery: ["gallery.mpeg","gallery.mp3","gallery.m4a"],   // when she taps "Play the gallery": song.mpeg fades out at once, gallery.mpeg starts 5 seconds later and plays ONCE; when it ends, song.mpeg starts again from the beginning
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   tourSpeed: 150,            // how fast the gallery glides from photo to photo (pixels per second; bigger = faster)
   tourPauseSec: 1.6,         // how long it rests on each photo
@@ -1376,32 +1376,38 @@ $('surx').onclick=()=>sur.classList.remove('show');
   }),{root:book,threshold:.6}).observe(pg);
 })();
 
-// gallery song: plays once when the film starts (song.mpeg pauses); when it ends, song.mpeg starts again from the beginning
+// gallery song: the moment she taps "Play the gallery", song.mpeg fades out; 5 seconds later gallery.mpeg plays once; when it ends, song.mpeg starts again from the beginning
 const bgmG=new Audio(); bgmG.loop=false; bgmG.preload='none'; bgmG.volume=vol;
-const gList=withCase(CONFIG.songGallery||[]); let gk=0, gPrep=false, gPlaying=false, gHidden=false;
+const gList=withCase(CONFIG.songGallery||[]); let gk=0, gPrep=false, gPlaying=false, gReal=false, gHidden=false, gTimer=0;
+const GALLERY_DELAY=5000;
 function prepGallerySong(){ if(gPrep||!gList.length) return; gPrep=true; bgmG.preload='auto'; bgmG.src=gList[0]; if(bgmG.load) bgmG.load(); }
 window.prepGallerySong=prepGallerySong;
-bgmG.addEventListener('error',()=>{
-  if(++gk<gList.length){bgmG.src=gList[gk]; if(bgmG.load)bgmG.load(); if(gPlaying)bgmG.play().catch(()=>{})}
-  else {gPlaying=false; mNote('gallery song not found: name it gallery.mpeg')}
-});
-window.startGallerySong=()=>{
-  if(!gList.length||gPlaying) return; gPlaying=true; prepGallerySong();
-  try{bgmG.currentTime=0}catch(e){}
-  bgmG.play().catch(()=>{gPlaying=false});
-};
-bgmG.addEventListener('playing',()=>{
+function fadeOutBgm(){
   if(s3Hold) return; s3Hold=true; mHint(false);
   const out=()=>{try{bgm.pause()}catch(e){} bgm.volume=vol};
   if(canVol&&!bgm.paused){let v=bgm.volume;const iv=setInterval(()=>{v-=.06;if(v<=.02){clearInterval(iv);out()}else bgm.volume=Math.max(0,v)},60)} else out();
-});
-bgmG.addEventListener('ended',()=>{
-  gPlaying=false; s3Hold=false; if(!bgmReady) return;
+}
+function resumeBgm(){
+  s3Hold=false; if(!bgmReady) return;
   bgm.muted=false; try{bgm.currentTime=0}catch(e){} if(canVol)bgm.volume=0;
   bgm.play().then(()=>{if(canVol){let v=0;const iv=setInterval(()=>{v+=.05;if(v>=vol){bgm.volume=vol;clearInterval(iv)}else bgm.volume=v},80)}}).catch(()=>{});
+}
+bgmG.addEventListener('error',()=>{
+  if(++gk<gList.length){bgmG.src=gList[gk]; if(bgmG.load)bgmG.load(); if(gReal)bgmG.play().catch(()=>{})}
+  else {gPlaying=false; gReal=false; clearTimeout(gTimer); resumeBgm(); mNote('gallery song not found: name it gallery.mpeg')}
 });
+window.startGallerySong=()=>{
+  if(!gList.length||gPlaying) return; gPlaying=true; gReal=false; prepGallerySong();
+  fadeOutBgm();                                   // song.mpeg stops right away
+  // phones only allow sound that starts from a tap: warm the file up silently now, then play it for real after the delay
+  bgmG.muted=true; const p=bgmG.play(), done=()=>{if(!gReal){try{bgmG.pause();bgmG.currentTime=0}catch(e){}} bgmG.muted=false};
+  if(p&&p.then) p.then(done).catch(()=>{bgmG.muted=false}); else done();
+  clearTimeout(gTimer);
+  gTimer=setTimeout(()=>{gReal=true; bgmG.muted=false; try{bgmG.currentTime=0}catch(e){} bgmG.play().catch(()=>{gPlaying=false;gReal=false;resumeBgm()})},GALLERY_DELAY);
+};
+bgmG.addEventListener('ended',()=>{ gPlaying=false; gReal=false; resumeBgm(); });
 document.addEventListener('visibilitychange',()=>{
-  if(!gPlaying) return;
+  if(!gReal) return;
   if(document.hidden){if(!bgmG.paused){bgmG.pause();gHidden=true}}
   else if(gHidden){gHidden=false;bgmG.play().catch(()=>{})}
 });
