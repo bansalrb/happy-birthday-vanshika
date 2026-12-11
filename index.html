@@ -1005,7 +1005,9 @@ const CONFIG = {
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   introTotalSec: 10,         // the message screen finishes writing itself and the surprise question appears at about this many seconds (match it to song3's length)
-  songGallery: ["gallery.mpeg","gallery.mp3","gallery.m4a"],   // when she taps "Play the gallery": song.mpeg fades out at once, gallery.mpeg starts 7 seconds later and plays ONCE; when it ends, song.mpeg starts again from the beginning
+  songGallery: ["gallery.mpeg","gallery.mp3","gallery.m4a"],   // when she taps "Play the gallery": song.mpeg stops, then gallery.mpeg plays right away, ONCE; when it ends, song.mpeg starts again from the beginning
+  songGallerySpeed: 0.75,     // playback speed of gallery.mpeg (1 = normal, 0.5 = half speed)
+  songSpeed: 1,              // playback speed of song.mpeg (1 = normal)
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   tourSpeed: 150,            // how fast the gallery glides from photo to photo (pixels per second; bigger = faster)
   tourPauseSec: 1.6,         // how long it rests on each photo
@@ -1376,10 +1378,13 @@ $('surx').onclick=()=>sur.classList.remove('show');
   }),{root:book,threshold:.6}).observe(pg);
 })();
 
+// playback speed (keeps the pitch natural when slowed down)
+function applyRate(a,r){ try{a.defaultPlaybackRate=r;a.playbackRate=r;['preservesPitch','webkitPreservesPitch','mozPreservesPitch'].forEach(k=>{if(k in a)a[k]=true})}catch(e){} }
+bgm.addEventListener('loadedmetadata',()=>applyRate(bgm,CONFIG.songSpeed||1));
+applyRate(bgm,CONFIG.songSpeed||1);
 // gallery song: the moment she taps "Play the gallery", song.mpeg fades out; 7 seconds later gallery.mpeg plays once (7 seconds later); when it ends, song.mpeg starts again from the beginning
 const bgmG=new Audio(); bgmG.loop=false; bgmG.preload='none'; bgmG.volume=vol;
 const gList=withCase(CONFIG.songGallery||[]); let gk=0, gPrep=false, gPlaying=false, gReal=false, gHidden=false, gTimer=0;
-const GALLERY_DELAY=7000;
 function prepGallerySong(){ if(gPrep||!gList.length) return; gPrep=true; bgmG.preload='auto'; bgmG.src=gList[0]; if(bgmG.load) bgmG.load(); }
 window.prepGallerySong=prepGallerySong;
 function fadeOutBgm(){
@@ -1397,14 +1402,13 @@ bgmG.addEventListener('error',()=>{
   else {gPlaying=false; gReal=false; clearTimeout(gTimer); resumeBgm(); mNote('gallery song not found: name it gallery.mpeg')}
 });
 window.startGallerySong=()=>{
-  if(!gList.length||gPlaying) return; gPlaying=true; gReal=false; prepGallerySong();
-  fadeOutBgm();                                   // song.mpeg stops right away
-  // phones only allow sound that starts from a tap: warm the file up silently now, then play it for real after the delay
-  bgmG.muted=true; const p=bgmG.play(), done=()=>{if(!gReal){try{bgmG.pause();bgmG.currentTime=0}catch(e){}} bgmG.muted=false};
-  if(p&&p.then) p.then(done).catch(()=>{bgmG.muted=false}); else done();
-  clearTimeout(gTimer);
-  gTimer=setTimeout(()=>{gReal=true; bgmG.muted=false; try{bgmG.currentTime=0}catch(e){} bgmG.play().catch(()=>{mHint(true)})},GALLERY_DELAY);
+  if(!gList.length||gPlaying) return; gPlaying=true; gReal=true; prepGallerySong();
+  s3Hold=true; mHint(false); try{bgm.pause()}catch(e){} bgm.volume=vol;     // song.mpeg stops first...
+  applyRate(bgmG,CONFIG.songGallerySpeed||1);
+  try{bgmG.currentTime=0}catch(e){}
+  bgmG.muted=false; bgmG.play().catch(()=>{mHint(true)});                   // ...and gallery.mpeg starts right away (inside her tap, so phones allow it)
 };
+bgmG.addEventListener('loadedmetadata',()=>applyRate(bgmG,CONFIG.songGallerySpeed||1));
 bgmG.addEventListener('ended',()=>{ gPlaying=false; gReal=false; resumeBgm(); });
 bgmG.addEventListener('playing',()=>{ if(gReal) mHint(false); });
 ['pointerup','click','touchend'].forEach(t=>addEventListener(t,()=>{ if(gPlaying&&gReal&&bgmG.paused&&!bgmG.ended&&!document.hidden) bgmG.play().catch(()=>{}); },true));
@@ -1550,9 +1554,13 @@ document.querySelectorAll('.note p').forEach(p=>{
   const els=lines.map(L=>{const ln=el('span','ln');ln.textContent=L;msg.append(ln);return ln});
   const wts=lines.map(L=>L.split(/\s+/).filter(Boolean).length+2), tw=Math.max(1,wts.slice(0,-1).reduce((a,b)=>a+b,0));
   let cum=0; els.forEach((e,i)=>{e.style.transitionDelay=(t0+cum/tw*span).toFixed(2)+'s'; cum+=wts[i]});
-  let done=null, started=false;
-  window.startIntro=()=>{ if(started) return; started=true; void msg.offsetWidth; els.forEach(e=>e.classList.add('on')); done=setTimeout(()=>ask.classList.add('ready'),(T-1.2)*1000) };
-  msg.addEventListener('click',()=>{ clearTimeout(done); started=true; els.forEach(e=>{e.style.transitionDelay='0s';e.classList.add('on')}); setTimeout(()=>ask.classList.add('ready'),500) });
+  let done=null, started=false, fired=false;
+  const last=els[els.length-1];
+  const goReady=(wait)=>{ if(fired) return; fired=true; clearTimeout(done); setTimeout(()=>ask.classList.add('ready'),wait) };
+  // the question and the buttons wait until the very last line has fully appeared (plus a short pause to read it)
+  last.addEventListener('transitionend',e=>{ if(e.propertyName==='opacity'&&started) goReady(1300) });
+  window.startIntro=()=>{ if(started) return; started=true; void msg.offsetWidth; els.forEach(e=>e.classList.add('on')); done=setTimeout(()=>goReady(0),Math.round((t0+span+1.1+2.2)*1000)) };
+  msg.addEventListener('click',()=>{ if(fired) return; started=true; els.forEach(e=>{e.style.transitionDelay='0s';e.classList.add('on')}); goReady(1300) });
 })();
 
 // the wish screen: stars, lanterns, marigold garland, bells, falling petals, sprinkles, and the wish line writing itself
