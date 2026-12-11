@@ -775,6 +775,22 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 .hcard .surpl{width:min(66vw,260px)}
 .hcard .surmsg{font-size:1.55rem}
 @media (max-height:640px){.hcard .surpl{width:min(52vw,200px)}.hcard .surmsg{font-size:1.4rem}}
+
+/* last card v3: big photo (whole dress visible), plain readable font, soft word-by-word fade, no blur */
+.sur{-webkit-backdrop-filter:none;backdrop-filter:none}
+.hcard .surpl{width:min(78vw,310px);padding:8px 8px 26px}
+.hcard .surpl .im{aspect-ratio:auto;min-height:160px;background:#f3e6dc}
+.hcard .surpl .im img{width:100%;height:auto;max-height:52dvh;object-fit:contain;object-position:50% 50%;margin:0 auto}
+.sur.show .hcard .surpl .im img{animation:fadeimg .9s ease .5s backwards}
+@keyframes fadeimg{from{opacity:0}}
+.hcard .surmsg{font:700 1.12rem/1.6 'Nunito','Trebuchet MS',sans-serif;color:#2a2438}
+.hcard .sp.gr{font:700 1.65rem/1.25 'Fredoka','Trebuchet MS',sans-serif;color:#c0245e}
+.hcard .sw{display:inline-block;opacity:0;animation:wup .45s ease-out forwards}
+@keyframes wup{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hcard .sw.fv{color:#c0245e;font-weight:800;text-decoration:none;animation:wup .45s ease-out forwards}
+.hcard .sursign{font:800 1.3rem 'Nunito','Trebuchet MS',sans-serif;color:#c0245e;margin-right:.4rem}
+@media (max-height:640px){.hcard .surpl{width:min(60vw,230px)}.hcard .surmsg{font-size:1rem}.hcard .sp.gr{font-size:1.4rem}}
+@media (prefers-reduced-motion:reduce){.hcard .sw{opacity:1!important}}
 </style>
 </head>
 <body>
@@ -841,8 +857,8 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
       <span class="stk" style="left:-16px;top:-24px;--s:2.3rem">&#x1F388;</span>
       <span class="stk" style="right:-14px;top:-20px;--s:2.3rem">&#x1F380;</span>
       <div class="mic">&#x1F381;</div>
-      <h3>Please wait, Vanshika</h3>
-      <p>Let your birthday arrive.<br><span class="by">Rohan</span> has done all efforts to make this special.</p>
+      <h3>Please wait vanshika darling</h3>
+      <p>Let your birthday come, I am more exited than you as always so wait for the special efforts your <span class="by">Rohan</span> has done this time</p>
       <p class="hand mdate" id="mdate"></p>
       <div class="mrow"><button class="btn" id="mok" type="button">OK, I&#x2019;ll wait</button></div>
       <button class="mlink" id="mlink" type="button">Have a password?</button>
@@ -968,7 +984,7 @@ const CONFIG = {
   gate: true,                // the opening screens: countdown, password, camera message + surprise question (false = skip them)
   birthday: "2026-12-16T00:00:00+05:30",   // her birthday: 12:00 am on 16 December India time (IST), whatever time zone her phone is in
   passSalt: "28dea5426889e33b",
-  passHash: "4acb51923b0eb04588929a95a2545c6d697bbe8f3e0a435fc48e0bef95ee16dc",   // secret bypass password, stored only as a salted hash. Set passHash to "" to remove the bypass completely before you send it.
+  passHash: "2433fd290485da2e78db2303ba20fd0c637270d5f13e3f883051436557e39bc2",   // secret bypass password, stored only as a salted hash. Set passHash to "" to remove the bypass completely before you send it.
   passHint: "",
   photos: {                  // single photos (the page also tries .jpg/.jpeg and the photos/ folder by itself)
     cover:  ["1.png","photos/1.png"],       // first page and the camera on the surprise screen
@@ -989,6 +1005,7 @@ const CONFIG = {
   cameraVideo: ["b.MP4","b.mp4","videos/b.MP4","videos/b.mp4"],   // the short video that loops inside the camera on the first screen (b.mp4 in the main folder, or in videos/)
   music: ["song.mpeg","song.mp3","song.m4a","music/song.mpeg","music/song.mp3","music/song.m4a","music.mp3"],   // the background song (put it in your repo with one of these names)
   introTotalSec: 10,         // the message screen finishes writing itself and the surprise question appears at about this many seconds (match it to song3's length)
+  songGallery: ["gallery.mpeg","gallery.mp3","gallery.m4a"],   // plays ONCE when she taps "Play the gallery" (song.mpeg pauses); when it ends, song.mpeg starts again from the beginning
   musicVolume: 0.5,          // song volume (0 to 1); it gets quieter while a voice note or video plays
   tourSpeed: 150,            // how fast the gallery glides from photo to photo (pixels per second; bigger = faster)
   tourPauseSec: 1.6,         // how long it rests on each photo
@@ -1310,7 +1327,7 @@ $('surx').onclick=()=>sur.classList.remove('show');
     if(elapsed>=sc.d) enter(idx+1);
   }
   function open(from){
-    build(); opener=from; paused=false; film.classList.remove('open-c','paused'); void film.offsetWidth;
+    build(); if(window.startGallerySong)startGallerySong(); opener=from; paused=false; film.classList.remove('open-c','paused'); void film.offsetWidth;
     film.classList.add('on'); book.classList.add('lock'); running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); enter(0);
   }
   function close(adv){
@@ -1358,6 +1375,36 @@ $('surx').onclick=()=>sur.classList.remove('show');
     for(let i=0;i<18;i++){const q=el('i','pp');q.textContent=B[i%5];const a=rnd(0,Math.PI*2),d=rnd(80,190);q.style.cssText=`left:50%;top:45%;font-size:${rnd(1.1,1.9).toFixed(2)}rem;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${rnd(0,360).toFixed(0)}deg;z-index:3`;mw.append(q);setTimeout(()=>q.remove(),1300)}
   }),{root:book,threshold:.6}).observe(pg);
 })();
+
+// gallery song: plays once when the film starts (song.mpeg pauses); when it ends, song.mpeg starts again from the beginning
+const bgmG=new Audio(); bgmG.loop=false; bgmG.preload='none'; bgmG.volume=vol;
+const gList=withCase(CONFIG.songGallery||[]); let gk=0, gPrep=false, gPlaying=false, gHidden=false;
+function prepGallerySong(){ if(gPrep||!gList.length) return; gPrep=true; bgmG.preload='auto'; bgmG.src=gList[0]; if(bgmG.load) bgmG.load(); }
+window.prepGallerySong=prepGallerySong;
+bgmG.addEventListener('error',()=>{
+  if(++gk<gList.length){bgmG.src=gList[gk]; if(bgmG.load)bgmG.load(); if(gPlaying)bgmG.play().catch(()=>{})}
+  else {gPlaying=false; mNote('gallery song not found: name it gallery.mpeg')}
+});
+window.startGallerySong=()=>{
+  if(!gList.length||gPlaying) return; gPlaying=true; prepGallerySong();
+  try{bgmG.currentTime=0}catch(e){}
+  bgmG.play().catch(()=>{gPlaying=false});
+};
+bgmG.addEventListener('playing',()=>{
+  if(s3Hold) return; s3Hold=true; mHint(false);
+  const out=()=>{try{bgm.pause()}catch(e){} bgm.volume=vol};
+  if(canVol&&!bgm.paused){let v=bgm.volume;const iv=setInterval(()=>{v-=.06;if(v<=.02){clearInterval(iv);out()}else bgm.volume=Math.max(0,v)},60)} else out();
+});
+bgmG.addEventListener('ended',()=>{
+  gPlaying=false; s3Hold=false; if(!bgmReady) return;
+  bgm.muted=false; try{bgm.currentTime=0}catch(e){} if(canVol)bgm.volume=0;
+  bgm.play().then(()=>{if(canVol){let v=0;const iv=setInterval(()=>{v+=.05;if(v>=vol){bgm.volume=vol;clearInterval(iv)}else bgm.volume=v},80)}}).catch(()=>{});
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!gPlaying) return;
+  if(document.hidden){if(!bgmG.paused){bgmG.pause();gHidden=true}}
+  else if(gHidden){gHidden=false;bgmG.play().catch(()=>{})}
+});
 
 // night party scene + crackers (used on the countdown screen and on the cover)
 const coverPg=$('cover'), party=el('div','party');
@@ -1557,7 +1604,7 @@ document.querySelectorAll('.note p').forEach(p=>{
   function proceed(){
     mdl.classList.remove('show');
     cannon(tmrStage); firework(tmrStage); navigator.vibrate&&navigator.vibrate(40);
-    setTimeout(()=>{scrTo(ask);if(window.startIntro)startIntro()},1000);
+    setTimeout(()=>{scrTo(ask);if(window.startIntro)startIntro();if(window.prepGallerySong)setTimeout(prepGallerySong,4000)},1000);
   }
   $('openit').onclick=async()=>{
     await syncClock();
