@@ -1548,7 +1548,7 @@ document.querySelectorAll('.note p').forEach(p=>{
   words.forEach(w=>{const sp=el('span','w');sp.textContent=w;sp.style.setProperty('--w',wn++);p.append(sp);p.append(document.createTextNode(' '))});
 });
 
-// intro message v2: each line fades in softly, one after another, then the question follows (all inside introTotalSec; tap the message to show everything)
+// intro message v2: each line fades in softly, one after another, then the question follows (all inside introTotalSec)
 (function(){
   const msg=$('msg'), ask=$('ask'); if(!msg||!ask) return;
   const lines=CONFIG.intro||[]; if(!lines.length){ask.classList.add('ready');return}
@@ -1562,7 +1562,6 @@ document.querySelectorAll('.note p').forEach(p=>{
   // the question and the buttons wait until the very last line has fully appeared (plus a short pause to read it)
   last.addEventListener('transitionend',e=>{ if(e.propertyName==='opacity'&&started) goReady(1300) });
   window.startIntro=()=>{ if(started) return; started=true; void msg.offsetWidth; els.forEach(e=>e.classList.add('on')); done=setTimeout(()=>goReady(0),Math.round((t0+span+1.1+2.2)*1000)) };
-  msg.addEventListener('click',()=>{ if(fired) return; started=true; els.forEach(e=>{e.style.transitionDelay='0s';e.classList.add('on')}); goReady(1300) });
 })();
 
 // the wish screen: stars, lanterns, marigold garland, bells, falling petals, sprinkles, and the wish line writing itself
