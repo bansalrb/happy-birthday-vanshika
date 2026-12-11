@@ -594,10 +594,10 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 .fm-sq{position:relative;width:min(86vw,46dvh,400px);aspect-ratio:1;padding:8px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 0 1px rgba(233,196,106,.6)}
 .fm-sq .in{position:relative;width:100%;height:100%;overflow:hidden;background:var(--blush)}
 .fm-sq img,.fm-sq video{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;pointer-events:none}
-.fm-slide.cur.k0 .fm-sq img,.fm-slide.cur.k0 .fm-sq video{animation:fmk0 5.5s ease-out forwards}
-.fm-slide.cur.k1 .fm-sq img,.fm-slide.cur.k1 .fm-sq video{animation:fmk1 5.5s ease-out forwards}
-.fm-slide.cur.k2 .fm-sq img,.fm-slide.cur.k2 .fm-sq video{animation:fmk2 5.5s ease-out forwards}
-.fm-slide.cur.k3 .fm-sq img,.fm-slide.cur.k3 .fm-sq video{animation:fmk3 5.5s ease-out forwards}
+.fm-slide.cur.k0 .fm-sq img,.fm-slide.cur.k0 .fm-sq video{animation:fmk0 4.5s ease-out forwards}
+.fm-slide.cur.k1 .fm-sq img,.fm-slide.cur.k1 .fm-sq video{animation:fmk1 4.5s ease-out forwards}
+.fm-slide.cur.k2 .fm-sq img,.fm-slide.cur.k2 .fm-sq video{animation:fmk2 4.5s ease-out forwards}
+.fm-slide.cur.k3 .fm-sq img,.fm-slide.cur.k3 .fm-sq video{animation:fmk3 4.5s ease-out forwards}
 @keyframes fmk0{from{transform:scale(1)}to{transform:scale(1.14)}}
 @keyframes fmk1{from{transform:scale(1.14)}to{transform:scale(1)}}
 @keyframes fmk2{from{transform:scale(1.12) translate(3%,2%)}to{transform:scale(1.12) translate(-3%,-2%)}}
@@ -791,6 +791,7 @@ body:not(.live) .mv.miss::after{content:"Add " attr(data-src);font:700 1rem 'Spe
 .hcard .sursign{font:800 1.3rem 'Nunito','Trebuchet MS',sans-serif;color:#c0245e;margin-right:.4rem}
 @media (max-height:640px){.hcard .surpl{width:min(60vw,230px)}.hcard .surmsg{font-size:1rem}.hcard .sp.gr{font-size:1.4rem}}
 @media (prefers-reduced-motion:reduce){.hcard .sw{opacity:1!important}}
+.fm.nocurt .fm-cl,.fm.nocurt .fm-cr,.fm.nocurt .fm-lead{display:none}
 </style>
 </head>
 <body>
@@ -1020,6 +1021,7 @@ const CONFIG = {
   surpriseMessage: "Thanks for being part of my life, I hope I could keep you forever with me.",   // the message that moves in on the last page
   heroIndex: 0,              // the photo with "Happy Birthday" popping on it (0 = the first photo)
   filmPhotos: [0,1,2,3,4,5,6,7,8,9,10,11],   // which photos play in the film (0 = first photo). All 12.
+  filmIntro: false,          // false = the film starts straight on photo 1 (scene 1). true = curtains + 3-2-1 countdown + title card first
   heartPhotos: [],          // (all gallery photos are square now)        // photos shown inside a heart shape
   media: [                   // her 10 photos for the collage board (portrait works best). Photos or videos.
     {src:"photos/p1.png", caption:"my favourite smile", msg:"Yeh smile? Illegal hai yaar \uD83D\uDE0D"},
@@ -1306,7 +1308,7 @@ $('surx').onclick=()=>sur.classList.remove('show');
       sl.append(bg,lb,sq,sb); stage.append(sl);
       slides.push({e:sl,vid:isVid(m)?inn.querySelector('video'):null,tx,chars:[...(m.msg||m.caption||'')]});
     });
-    scenes=[{k:'count',d:3400},{k:'title',d:5200}].concat(FM.map((m,i)=>({k:'photo',i,d:5000})),[{k:'credits',d:12500},{k:'end',d:Infinity}]);
+    scenes=[{k:'count',d:3400},{k:'title',d:5200}].concat(FM.map((m,i)=>({k:'photo',i,d:4000})),[{k:'credits',d:12500},{k:'end',d:Infinity}]);
   }
   let curSlide=-1;
   function showSlide(j){
@@ -1325,12 +1327,12 @@ $('surx').onclick=()=>sur.classList.remove('show');
     raf=requestAnimationFrame(loop); const dt=Math.min(100,t-last); last=t;
     if(!running||paused) return; elapsed+=dt; const sc=scenes[idx];
     if(sc.k==='count'&&elapsed>3250&&!film.classList.contains('open-c')) film.classList.add('open-c');
-    if(sc.k==='photo'&&curSlide>=0){const o=slides[curSlide], n=Math.min(o.chars.length,Math.floor(Math.max(0,elapsed-900)/45)); if(n!==lastN){lastN=n;o.tx.textContent=o.chars.slice(0,n).join('')}}
+    if(sc.k==='photo'&&curSlide>=0){const o=slides[curSlide], n=Math.min(o.chars.length,Math.floor(Math.max(0,elapsed-600)/38)); if(n!==lastN){lastN=n;o.tx.textContent=o.chars.slice(0,n).join('')}}
     if(elapsed>=sc.d) enter(idx+1);
   }
   function open(from){
-    build(); if(window.startGallerySong)startGallerySong(); opener=from; paused=false; film.classList.remove('open-c','paused'); void film.offsetWidth;
-    film.classList.add('on'); book.classList.add('lock'); running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); enter(0);
+    build(); if(window.startGallerySong)startGallerySong(); opener=from; paused=false; film.classList.remove('open-c','paused'); film.classList.toggle('nocurt',!CONFIG.filmIntro); void film.offsetWidth;
+    film.classList.add('on'); book.classList.add('lock'); running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); enter(CONFIG.filmIntro?0:2);
   }
   function close(adv){
     running=false; cancelAnimationFrame(raf); film.classList.remove('on','paused'); film.dataset.s=''; showSlide(-1); book.classList.remove('lock');
@@ -1345,12 +1347,12 @@ $('surx').onclick=()=>sur.classList.remove('show');
     const sc=scenes[idx]; if(!sc||sc.k==='end') return;
     const x=e.clientX/innerWidth;
     if(x>.7) enter(idx+1);
-    else if(x<.3){ if(sc.k==='photo') enter(sc.i>0?idx-1:1); else if(sc.k==='credits') enter(idx-1); }
+    else if(x<.3){ if(sc.k==='photo') enter(sc.i>0?idx-1:(CONFIG.filmIntro?1:2)); else if(sc.k==='credits') enter(idx-1); }
     else { paused=!paused; film.classList.toggle('paused',paused) }
   });
   $('fmSkip').onclick=()=>close(true);
   $('fmAll').onclick=()=>close(true);
-  $('fmAgain').onclick=()=>enter(1);
+  $('fmAgain').onclick=()=>enter(CONFIG.filmIntro?1:2);
   $('playfilm').onclick=()=>open('pretty');
   $('rewatch').onclick=()=>open('gallery');
 })();
